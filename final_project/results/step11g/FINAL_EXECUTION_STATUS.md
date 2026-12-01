@@ -16,14 +16,15 @@ it is not a claim that all targets have completed.
 - Qwen 0.5B: observed context at least 8,193 token IDs, generation length
   256, active concurrency 4/8/16, and token-budget sweep 32--2048.
 - Qwen 7B and Llama 3.1 8B: joined Trace executions.
-- Qwen 14B: fresh native BF16 preflight completed with the official
-  safetensors loader, 128-token target context, and 8 generated tokens.  The
-  initial auto-loader attempt is retained as a reproducible failure record;
-  it saw only seven of eight shards and left final-layer weights unloaded.
-- Qwen 32B: fresh native BF16 preflight completed with the official
-  safetensors loader, 128-token target context, and 8 generated tokens.  At
-  0.80 GPU-memory utilization, the engine reported 33.34 GiB available for
-  KV cache and 136,560 KV-cache tokens.
+- Qwen 14B: native BF16 preflight and joined Trace execution completed with
+  the official safetensors loader, 128-token target context, and 8 generated
+  tokens.  The initial auto-loader attempt is retained as a reproducible
+  failure record; it saw only seven of eight shards and left final-layer
+  weights unloaded.
+- Qwen 32B: native BF16 preflight and joined Trace execution completed with
+  the official safetensors loader, 128-token target context, and 8 generated
+  tokens.  At 0.80 GPU-memory utilization, the engine reported 33.34 GiB
+  available for KV cache and 136,560 KV-cache tokens in the native preflight.
 - Existing local-model evidence: Qwen 0.5/1.5/3/7B and Llama 1/3/8B.
 - Frozen RTL: Single versus dual-R/W, concurrency 1--16, outstanding 1--32,
   transaction size 64--4096, workload composition sweep.
@@ -51,12 +52,13 @@ retained as a negative resource-setting record; the 0.80 rerun succeeded.
 
 | Target | Representation | Current status |
 | --- | --- | ---: |
-| Qwen2.5-14B-Instruct | official BF16 | native preflight PASS (`load_format=safetensors`) |
-| Qwen2.5-32B-Instruct | official BF16 | native preflight PASS at 0.80 utilization (`load_format=safetensors`) |
+| Qwen2.5-14B-Instruct | official BF16 | native + joined Trace PASS (`load_format=safetensors`) |
+| Qwen2.5-32B-Instruct | official BF16 | native + joined Trace PASS at 0.80 utilization (`load_format=safetensors`) |
 
 The first 32B condition is retained as a runner memory-configuration limit,
 not as a checkpoint or semantic incompatibility.  It was not silently replaced
-by geometry-only analysis: the recorded 0.80 rerun executed the model.
+by geometry-only analysis: the recorded 0.80 rerun executed the model and the
+joined Trace path.
 
 ## Final report checklist
 

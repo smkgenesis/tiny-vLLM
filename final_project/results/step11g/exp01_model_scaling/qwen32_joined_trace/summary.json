@@ -1,0 +1,33 @@
+{
+  "serving_steps": 8,
+  "submitted": [
+    {
+      "request_id": "r0",
+      "submit_after": 0,
+      "monotonic_ns": 30049064336323
+    }
+  ],
+  "token_ids": {
+    "r0": [
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266
+    ]
+  },
+  "finish_reasons": {
+    "r0": "length"
+  },
+  "runner": {
+    "max_model_len": 256,
+    "max_num_seqs": 1,
+    "max_num_batched_tokens": 256,
+    "gpu_memory_utilization": 0.8,
+    "backend_delay_ms": 0
+  },
+  "joined": true
+}
