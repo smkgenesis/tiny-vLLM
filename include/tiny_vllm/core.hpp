@@ -101,9 +101,10 @@ public:
 // requests completed and their resources were released.
 void run(const Config&, Backend&, Sink&, Stats&);
 
-// Small persistent state for externally scheduled work.  It validates only
+// Small persistent state for externally scheduled work. It validates only
 // externally observed progression and ownership; it does not schedule or
-// allocate blocks.  Each execute_iteration call is a completion barrier.
+// allocate blocks. execute_iteration is a completion barrier; apply_result
+// applies the authoritative lifecycle only after that barrier.
 class ExternalSession {
     struct Impl;
     std::unique_ptr<Impl> impl_;
@@ -114,12 +115,13 @@ public:
     ExternalSession& operator=(ExternalSession&&) noexcept;
     ExternalSession(const ExternalSession&) = delete;
     ExternalSession& operator=(const ExternalSession&) = delete;
-    void execute_iteration(U64 iteration, const std::vector<ExternalPlan>&,
-                           const std::vector<ExternalCompletion>& = {});
+    void execute_iteration(U64 iteration, const std::vector<ExternalPlan>&);
+    void apply_result(U64 iteration, const std::vector<ExternalCompletion>&);
+    void close();
 };
 
 // Recorded-plan compatibility wrapper over ExternalSession.  It deliberately
-// supplies no completion records because legacy STEP 04 plan files contain
-// PLAN records only.
+// applies empty lifecycle records because legacy STEP 04 plan files contain
+// PLAN records only; it therefore cannot claim a closed live session.
 void run_external(const Config&, const std::vector<ExternalPlan>&, Backend&, Sink&, Stats&);
 }

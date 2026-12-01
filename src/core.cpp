@@ -332,8 +332,6 @@ void run(const Config& c, Backend& backend, Sink& sink, Stats& stats) {
 
 struct ExternalSession::Impl {
     const Config& config;
-    Backend& backend;
-    Sink& sink;
     Stats& stats;
     TransactionDriver driver;
     std::map<std::string, U64> computed;
@@ -341,9 +339,13 @@ struct ExternalSession::Impl {
     std::map<U64, std::string> owners;
     std::set<std::string> finished;
     U64 next_iteration{};
+    U64 pending_iteration{};
+    std::set<std::string> pending_requests;
+    bool awaiting_result{};
+    bool failed{};
 
     Impl(const Config& c, Backend& b, Sink& s, Stats& st)
-        : config(c), backend(b), sink(s), stats(st), driver(c, b, s, st) {}
+        : config(c), stats(st), driver(c, b, s, st) {}
 };
 
 ExternalSession::ExternalSession(const Config& c, Backend& backend, Sink& sink, Stats& stats)
@@ -355,16 +357,18 @@ ExternalSession::~ExternalSession() = default;
 ExternalSession::ExternalSession(ExternalSession&&) noexcept = default;
 ExternalSession& ExternalSession::operator=(ExternalSession&&) noexcept = default;
 
-void ExternalSession::execute_iteration(U64 iteration, const std::vector<ExternalPlan>& external,
-                                        const std::vector<ExternalCompletion>& completions) {
+void ExternalSession::execute_iteration(U64 iteration, const std::vector<ExternalPlan>& external) {
     auto& state = *impl_;
-    if (external.empty()) throw Error("protocol_error", "External iteration must contain work");
-    if (iteration != state.next_iteration) throw Error("protocol_error", "External iteration ids must be contiguous");
-    std::set<std::string> scheduled;
-    std::vector<StepPlan> plans;
-    const U64 token_bytes = times(times(times(2, state.config.num_layers), state.config.kv_heads),
-                                  times(state.config.head_dim, state.config.dtype_bytes));
-    for (const auto& source : external) {
+    if (state.failed) throw Error("protocol_error", "External session is terminally failed");
+    try {
+        if (state.awaiting_result) throw Error("protocol_error", "External RESULT is required before next PLAN");
+        if (external.empty()) throw Error("protocol_error", "External iteration must contain work");
+        if (iteration != state.next_iteration) throw Error("protocol_error", "External iteration ids must be contiguous");
+        std::set<std::string> scheduled;
+        std::vector<StepPlan> plans;
+        const U64 token_bytes = times(times(times(2, state.config.num_layers), state.config.kv_heads),
+                                      times(state.config.head_dim, state.config.dtype_bytes));
+        for (const auto& source : external) {
         if (source.iteration != iteration || source.request_id.empty() || !source.prompt_tokens
             || source.token_end <= source.token_begin)
             throw Error("protocol_error", "Invalid external token range");
@@ -406,21 +410,38 @@ void ExternalSession::execute_iteration(U64 iteration, const std::vector<Externa
             state.stats.active_requests = plus(state.stats.active_requests, 1);
             state.stats.peak_active_requests = std::max(state.stats.peak_active_requests, state.stats.active_requests);
         }
-        plans.push_back({0, source.request_id, iteration, source.token_begin, source.token_end,
-                         source.token_end, prefill, source.block_table});
-    }
-    state.driver.execute(plans);
-    state.stats.serving_steps = plus(state.stats.serving_steps, 1);
-    for (const auto& plan : plans) {
+            plans.push_back({0, source.request_id, iteration, source.token_begin, source.token_end,
+                             source.token_end, prefill, source.block_table});
+        }
+        state.driver.execute(plans);
+        state.stats.serving_steps = plus(state.stats.serving_steps, 1);
+        for (const auto& plan : plans) {
         const auto count = plan.end - plan.begin;
         state.computed[std::string(plan.request_id)] = plan.end;
         state.stats.computed_tokens = plus(state.stats.computed_tokens, count);
-        state.stats.valid_kv_bytes = plus(state.stats.valid_kv_bytes, times(count, token_bytes));
+            state.stats.valid_kv_bytes = plus(state.stats.valid_kv_bytes, times(count, token_bytes));
+        }
+        state.pending_iteration = iteration;
+        state.pending_requests = std::move(scheduled);
+        state.awaiting_result = true;
+    } catch (...) {
+        state.failed = true;
+        throw;
     }
-    std::set<std::string> completed;
-    for (const auto& completion : completions) {
+}
+
+void ExternalSession::apply_result(U64 iteration, const std::vector<ExternalCompletion>& completions) {
+    auto& state = *impl_;
+    if (state.failed) throw Error("protocol_error", "External session is terminally failed");
+    try {
+        if (!state.awaiting_result || iteration != state.pending_iteration)
+            throw Error("protocol_error", "External RESULT does not match completed PLAN");
+        const U64 token_bytes = times(times(times(2, state.config.num_layers), state.config.kv_heads),
+                                      times(state.config.head_dim, state.config.dtype_bytes));
+        std::set<std::string> completed;
+        for (const auto& completion : completions) {
         if (completion.request_id.empty() || !completed.insert(completion.request_id).second
-            || state.finished.contains(completion.request_id) || !scheduled.contains(completion.request_id))
+            || state.finished.contains(completion.request_id) || !state.pending_requests.contains(completion.request_id))
             throw Error("protocol_error", "Invalid external completion record");
         const auto mapped = state.mappings.find(completion.request_id);
         if (mapped == state.mappings.end() || completion.released_blocks != mapped->second)
@@ -430,11 +451,24 @@ void ExternalSession::execute_iteration(U64 iteration, const std::vector<Externa
         state.stats.completed_requests = plus(state.stats.completed_requests, 1);
         --state.stats.active_requests;
         state.finished.insert(completion.request_id);
-        state.mappings.erase(mapped);
+            state.mappings.erase(mapped);
+        }
+        ++state.next_iteration;
+        state.pending_requests.clear();
+        state.awaiting_result = false;
+        if (state.stats.generated != state.stats.accepted || state.stats.accepted != state.stats.completed || state.stats.outstanding)
+            throw Error("protocol_error", "External transaction accounting mismatch");
+    } catch (...) {
+        state.failed = true;
+        throw;
     }
-    ++state.next_iteration;
-    if (state.stats.generated != state.stats.accepted || state.stats.accepted != state.stats.completed || state.stats.outstanding)
-        throw Error("protocol_error", "External transaction accounting mismatch");
+}
+
+void ExternalSession::close() {
+    auto& state = *impl_;
+    if (state.failed) throw Error("protocol_error", "External session is terminally failed");
+    if (state.awaiting_result || !state.mappings.empty() || !state.owners.empty() || state.stats.active_requests)
+        throw Error("protocol_error", "External session closed with active requests");
 }
 
 void run_external(const Config& c, const std::vector<ExternalPlan>& external,
@@ -448,6 +482,7 @@ void run_external(const Config& c, const std::vector<ExternalPlan>& external,
         while (offset < external.size() && external[offset].iteration == iteration)
             plans.push_back(external[offset++]);
         session.execute_iteration(iteration, plans);
+        session.apply_result(iteration, {});
     }
 }
 }

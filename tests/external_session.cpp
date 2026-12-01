@@ -33,7 +33,10 @@ bool rejects_conflicting_owner() {
     ExternalSession session(c, backend, sink, stats);
     try {
         session.execute_iteration(0, {plan(0, "A", 1, 0, 1, 0), plan(0, "B", 1, 0, 1, 0)});
-    } catch (const Error&) { return true; }
+    } catch (const Error&) {
+        try { session.execute_iteration(0, {plan(0, "A", 1, 0, 1, 0)}); }
+        catch (const Error&) { return true; }
+    }
     return false;
 }
 bool rejects_bad_progression() {
@@ -53,7 +56,11 @@ bool rejects_timeout() {
     auto c = config(); c.max_backend_cycles = 1; StuckBackend backend; NullSink sink; Stats stats;
     ExternalSession session(c, backend, sink, stats);
     try { session.execute_iteration(0, {plan(0, "A", 1, 0, 1, 0)}); }
-    catch (const Error& error) { return error.status == "timeout"; }
+    catch (const Error& error) {
+        if (error.status != "timeout") return false;
+        try { session.execute_iteration(0, {plan(0, "A", 1, 0, 1, 0)}); }
+        catch (const Error&) { return true; }
+    }
     return false;
 }
 }
@@ -63,8 +70,12 @@ int main() {
     ExternalSession session(c, backend, sink, stats);
     session.execute_iteration(0, {plan(0, "A", 2, 0, 2, 0)});
     const auto after_first = stats.generated;
-    session.execute_iteration(1, {plan(1, "A", 2, 2, 3, 0)}, {{"A", {0}}});
-    session.execute_iteration(2, {plan(2, "B", 1, 0, 1, 0)}, {{"B", {0}}});
+    session.apply_result(0, {});
+    session.execute_iteration(1, {plan(1, "A", 2, 2, 3, 0)});
+    session.apply_result(1, {{"A", {0}}});
+    session.execute_iteration(2, {plan(2, "B", 1, 0, 1, 0)});
+    session.apply_result(2, {{"B", {0}}});
+    session.close();
     bool reused_address = false;
     for (const auto& [first_id, first_address] : sink.completed_addresses)
         for (const auto& [second_id, second_address] : sink.completed_addresses)
