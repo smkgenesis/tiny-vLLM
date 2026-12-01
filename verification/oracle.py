@@ -75,6 +75,11 @@ def check_plan_preservation(semantic_rows, protocol_rows):
         return failures + ["semantic/protocol PLAN iteration sets differ"]
     if not semantic:
         return failures + ["no PLAN records"]
+    expected_iterations = list(range(len(semantic)))
+    if sorted(semantic) != expected_iterations:
+        failures.append(f"semantic PLAN iterations are not contiguous: {sorted(semantic)}")
+    if sorted(protocol) != expected_iterations:
+        failures.append(f"protocol PLAN iterations are not contiguous: {sorted(protocol)}")
     for iteration in sorted(semantic):
         left, right = semantic[iteration], protocol[iteration]
         if [_plan_key(value) for value in left.get("requests", [])] != [_plan_key(value) for value in right.get("requests", [])]:
@@ -151,22 +156,78 @@ def check_failure_propagation(rows):
 
 
 def transaction_identity_errors(rows):
-    values = {name: [] for name in ("generated", "accepted", "completed")}
+    values = {name: {} for name in ("generated", "accepted", "completed")}
     for row in rows:
         action = row.get("action")
         if action in values:
-            # Transaction logs are deliberately wire-format records, not the
-            # in-process MemoryRequest object used by the C++ driver.
-            values[action].append(row.get("transaction_id"))
+            identity = row.get("transaction_id")
+            if identity in values[action]:
+                values[action][identity] = None
+            else:
+                values[action][identity] = row
     errors = []
     for action, identities in values.items():
-        if None in identities or len(identities) != len(set(identities)):
+        if None in identities or any(row is None for row in identities.values()):
             errors.append(f"{action} identities are missing or duplicate")
     if not errors and not (set(values["generated"]) == set(values["accepted"]) == set(values["completed"])):
         errors.append("generated, accepted, and completed identity sets differ")
     if not values["generated"]:
         errors.append("transaction stream is empty")
+    descriptor = ("request_id", "iteration", "layer", "address", "bytes", "write")
+    if not errors:
+        for identity in values["generated"]:
+            generated = values["generated"][identity]
+            for action in ("accepted", "completed"):
+                if any(generated[key] != values[action][identity].get(key) for key in descriptor):
+                    errors.append(f"transaction {identity} descriptor changed at {action}")
+        positions = {name: {} for name in values}
+        for index, row in enumerate(rows):
+            if row.get("action") in positions:
+                positions[row["action"]].setdefault(row.get("transaction_id"), index)
+        for identity in values["generated"]:
+            if not (positions["generated"][identity] < positions["accepted"][identity] < positions["completed"][identity]):
+                errors.append(f"transaction {identity} violates GENERATED→ACCEPTED→COMPLETED order")
     return errors
+
+
+def transaction_dependency_errors(rows):
+    """Check the driver dependencies visible in small full transaction logs."""
+    completed_at, accepted_at, generated = {}, {}, {}
+    for index, row in enumerate(rows):
+        identity, action = row.get("transaction_id"), row.get("action")
+        if action == "generated": generated[identity] = row
+        elif action == "accepted": accepted_at[identity] = index
+        elif action == "completed": completed_at[identity] = index
+    if not generated or set(generated) != set(accepted_at) or set(generated) != set(completed_at):
+        return ["dependency evidence lacks complete transaction identities"]
+    errors = []
+    groups = {}
+    for identity, row in generated.items():
+        groups.setdefault((row["iteration"], row["request_id"]), []).append(identity)
+    for key, identities in groups.items():
+        for identity in identities:
+            row = generated[identity]
+            earlier_layers = [other for other in identities if generated[other]["layer"] < row["layer"]]
+            if earlier_layers and max(completed_at[other] for other in earlier_layers) >= accepted_at[identity]:
+                errors.append(f"{key} layer {row['layer']} accepted before prior layer completed")
+            if not row["write"]:
+                writes = [other for other in identities if generated[other]["layer"] == row["layer"] and generated[other]["write"]]
+                if writes and max(completed_at[other] for other in writes) >= accepted_at[identity]:
+                    errors.append(f"{key} read accepted before its layer writes completed")
+    return errors
+
+
+def check_transparency(summary):
+    """Return a status and reason from raw native/joined output evidence."""
+    baseline, observed = summary.get("baseline"), summary.get("observed")
+    claimed = summary.get("output_transparency")
+    if baseline is None:
+        return ("FAIL", "claimed PASS without a baseline") if claimed == "PASS" else ("NOT_TESTED", "baseline is absent")
+    same = (baseline.get("token_ids") == observed.get("token_ids") and
+            baseline.get("finish_reasons") == observed.get("finish_reasons"))
+    if same:
+        return ("PASS", "direct native/joined token and finish-reason equality")
+    return "FAIL", "native and joined output differs"
 
 
 def duplicate_completion(counter):
