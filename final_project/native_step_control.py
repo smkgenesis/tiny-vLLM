@@ -2,8 +2,12 @@
 """Manual, synchronous vLLM V1 iteration driver for Model-in-the-Loop."""
 import argparse
 import json
+import os
 import time
 from pathlib import Path
+
+# Keep the manually driven V1 engine in process.
+os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] = "0"
 
 from vllm import LLMEngine, SamplingParams
 from vllm.engine.arg_utils import EngineArgs
