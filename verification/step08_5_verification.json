@@ -1,75 +1,91 @@
 {
-  "overall": "PASS",
+  "mode": {
+    "evidence": true,
+    "runtime": true
+  },
+  "revision": "cefafa17d9221dd54fb31913d7684ef88b9d7891",
   "results": [
     {
       "contract": "C01",
       "status": "PASS",
-      "domain": "CPU records",
-      "evidence": "external_session C++ smoke and recorded PLAN evidence",
-      "detail": ""
+      "domain": "retained evidence",
+      "cases": 6,
+      "evidence": "/home/smkgenesis/tiny-vLLM/final_project/results/step08/focused_single_protocol.ndjson",
+      "detail": "",
+      "revision": "cefafa17d9221dd54fb31913d7684ef88b9d7891"
     },
     {
       "contract": "C02",
       "status": "PASS",
-      "domain": "CPU records",
-      "evidence": "semantic validator and focused single record",
-      "detail": ""
+      "domain": "retained evidence",
+      "cases": 6,
+      "evidence": "/home/smkgenesis/tiny-vLLM/final_project/results/step08/focused_single.ndjson",
+      "detail": "",
+      "revision": "cefafa17d9221dd54fb31913d7684ef88b9d7891"
     },
     {
       "contract": "C03",
       "status": "PASS",
-      "domain": "CPU records",
-      "evidence": "independent byte oracle over focused_single",
-      "detail": ""
+      "domain": "retained evidence",
+      "cases": 6,
+      "evidence": "/home/smkgenesis/tiny-vLLM/final_project/results/step08/focused_single_transactions.ndjson",
+      "detail": "",
+      "revision": "cefafa17d9221dd54fb31913d7684ef88b9d7891"
     },
     {
       "contract": "C04",
       "status": "PASS",
-      "domain": "CPU records",
-      "evidence": "external-session ownership/release tests",
-      "detail": ""
+      "domain": "retained evidence",
+      "cases": 6,
+      "evidence": "/home/smkgenesis/tiny-vLLM/final_project/results/step08/focused_single.ndjson",
+      "detail": "",
+      "revision": "cefafa17d9221dd54fb31913d7684ef88b9d7891"
     },
     {
       "contract": "C05",
       "status": "PASS",
-      "domain": "CPU records",
-      "evidence": "protocol ordering and transaction accounting",
-      "detail": ""
+      "domain": "retained evidence",
+      "cases": 6,
+      "evidence": "/home/smkgenesis/tiny-vLLM/final_project/results/step08/focused_single_protocol.ndjson",
+      "detail": "",
+      "revision": "cefafa17d9221dd54fb31913d7684ef88b9d7891"
     },
     {
       "contract": "C06",
       "status": "PASS",
-      "domain": "GPU/RTL record",
-      "evidence": "focused native-versus-joined deterministic comparison",
-      "detail": ""
+      "domain": "retained GPU evidence",
+      "cases": 1,
+      "evidence": "/home/smkgenesis/tiny-vLLM/final_project/results/step08/focused_single.json",
+      "detail": "direct native/joined token and finish-reason equality",
+      "revision": "cefafa17d9221dd54fb31913d7684ef88b9d7891"
     },
     {
       "contract": "C07",
       "status": "PASS",
-      "domain": "GPU/RTL record",
-      "evidence": "RTL timeout protocol",
-      "detail": ""
+      "domain": "retained RTL evidence",
+      "cases": 1,
+      "evidence": "/home/smkgenesis/tiny-vLLM/final_project/results/step08/rtl_timeout_protocol.ndjson",
+      "detail": "",
+      "revision": "cefafa17d9221dd54fb31913d7684ef88b9d7891"
     },
     {
-      "contract": "backend:rtl",
+      "contract": "verifier-validation",
       "status": "PASS",
-      "domain": "Verilator record",
-      "evidence": "rtl_validation_summary.json",
-      "detail": ""
+      "domain": "mutated retained evidence",
+      "cases": 12,
+      "evidence": "/home/smkgenesis/tiny-vLLM/final_project/results/step08",
+      "detail": "[{\"name\": \"changed_token_interval\", \"observed\": \"invalid range one-b3ec3885; inconsistent computed frontier one-b3ec3885\", \"pass\": true, \"validator\": \"validate\"}, {\"name\": \"missing_transaction\", \"observed\": \"generated/accepted/completed transaction counts differ; transaction address, size, direction, layer, or request coverage differs; per-iteration/request byte coverage differs; generated, accepted, and completed identity sets differ\", \"pass\": true, \"validator\": \"validate_transactions\"}, {\"name\": \"incorrect_address_coverage\", \"observed\": \"transaction address, size, direction, layer, or request coverage differs\", \"pass\": true, \"validator\": \"validate_transactions\"}, {\"name\": \"duplicate_completion_identity\", \"observed\": \"generated/accepted/completed transaction counts differ; transaction address, size, direction, layer, or request coverage differs; per-iteration/request byte coverage differs; completed identities are missing or duplicate\", \"pass\": true, \"validator\": \"validate_transactions\"}, {\"name\": \"unknown_completion_identity\", \"observed\": \"generated, accepted, and completed identity sets differ\", \"pass\": true, \"validator\": \"validate_transactions\"}, {\"name\": \"premature_release\", \"observed\": \"premature release of active request one-b3ec3885; finished request one-b3ec3885 scheduled; finished request one-b3ec3885 scheduled; finished request one-b3ec3885 scheduled; finished request one-b3ec3885 scheduled; finished request one-b3ec3885 scheduled\", \"pass\": true, \"validator\": \"check_lifecycle\"}, {\"name\": \"ordered_block_mapping_permutation\", \"observed\": \"active mapping reordered or changed for long-8be56d96; active mapping reordered or changed for long-8be56d96\", \"pass\": true, \"validator\": \"check_lifecycle\"}, {\"name\": \"conflicting_block_ownership\", \"observed\": \"conflicting owner for block (0, 1); conflicting owner for block (0, 1); active mapping reordered or changed for long-8be56d96\", \"pass\": true, \"validator\": \"check_lifecycle\"}, {\"name\": \"next_plan_before_committed\", \"observed\": \"iteration 1 protocol order is ['PLAN', 'SCHEDULER_ENTRY', 'PLAN', 'MODEL_EXECUTE_BEGIN', 'MODEL_EXECUTE_COMPLETE', 'BACKEND_DONE', 'RESULT', 'COMMITTED'], expected ['SCHEDULER_ENTRY', 'PLAN', 'MODEL_EXECUTE_BEGIN', 'MODEL_EXECUTE_COMPLETE', 'BACKEND_DONE', 'RESULT', 'COMMITTED']\", \"pass\": true, \"validator\": \"check_protocol_order\"}, {\"name\": \"continued_execution_after_error\", \"observed\": \"failure of iteration 0 continued with ['SCHEDULER_ENTRY']\", \"pass\": true, \"validator\": \"check_failure_propagation\"}, {\"name\": \"missing_baseline_claimed_transparent\", \"observed\": \"NOT_TESTED\", \"pass\": true, \"validator\": \"direct C06 comparison\"}, {\"name\": \"incomplete_protocol_response\", \"observed\": \".\\n----------------------------------------------------------------------\\nRan 1 test in 0.012s\\n\\nOK\", \"pass\": true, \"validator\": \"LiveTransport partial-response fixture\"}]",
+      "revision": "cefafa17d9221dd54fb31913d7684ef88b9d7891"
     },
     {
-      "contract": "backend:trace",
+      "contract": "runtime:regressions",
       "status": "PASS",
-      "domain": "Trace record",
-      "evidence": "focused_validation_summary.json",
-      "detail": ""
-    },
-    {
-      "contract": "negative-fixtures",
-      "status": "PASS",
-      "domain": "CPU-only",
-      "evidence": "12 deliberate violations",
-      "detail": "bad_address_coverage, changed_interval, continue_after_failure, duplicate_completion, fabricated_transparency, incomplete_response, mapping_reorder, missing_transaction, ownership_conflict, plan_before_committed, premature_release, unknown_completion"
+      "domain": "current build",
+      "cases": 1,
+      "evidence": "/home/smkgenesis/final_project/tiny-rtl-build",
+      "detail": "rt 13: core.multiple delayed requests preserve per-layer dependencies and the step barrier\n13/22 Test #13: core.multiple delayed requests preserve per-layer dependencies and the step barrier ...   Passed    0.00 sec\n      Start 14: rtl.dual engines progress independently and hold arbitration through backpressure\n14/22 Test #14: rtl.dual engines progress independently and hold arbitration through backpressure .....   Passed    0.00 sec\n      Start 15: rtl.dual queues retain per-direction order and drain across pointer wrap\n15/22 Test #15: rtl.dual queues retain per-direction order and drain across pointer wrap ..............   Passed    0.00 sec\n      Start 16: rtl.FIFO full and completion backpressure preserve ID and service timing\n16/22 Test #16: rtl.FIFO full and completion backpressure preserve ID and service timing ..............   Passed    0.00 sec\n      Start 17: rtl.continuous request and completion handshakes survive FIFO pointer wrap\n17/22 Test #17: rtl.continuous request and completion handshakes survive FIFO pointer wrap ............   Passed    0.00 sec\n      Start 18: rtl.RTL checks zero length and exclusive arena boundary without overflow\n18/22 Test #18: rtl.RTL checks zero length and exclusive arena boundary without overflow ..............   Passed    0.01 sec\n      Start 19: trace_cli\n19/22 Test #19: trace_cli .............................................................................   Passed    0.08 sec\n      Start 20: external_cli\n20/22 Test #20: external_cli ..........................................................................   Passed    0.03 sec\n      Start 21: external_session_contract\n21/22 Test #21: external_session_contract .............................................................   Passed    0.00 sec\n      Start 22: rtl_cli\n22/22 Test #22: rtl_cli ...............................................................................   Passed    0.19 sec\n\n100% tests passed, 0 tests failed out of 22\n\nTotal Test time (real) =   0.36 sec\n",
+      "revision": "cefafa17d9221dd54fb31913d7684ef88b9d7891"
     }
-  ]
+  ],
+  "overall": "PASS"
 }
