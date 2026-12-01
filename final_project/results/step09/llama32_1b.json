@@ -1,0 +1,46 @@
+{
+  "case": "transparency",
+  "requests": [
+    "one"
+  ],
+  "baseline": {
+    "token_ids": {
+      "one": [
+        264,
+        5655,
+        28601,
+        315,
+        6437,
+        11
+      ]
+    },
+    "finish_reasons": {
+      "one": "length"
+    }
+  },
+  "observed": {
+    "token_ids": {
+      "one": [
+        264,
+        5655,
+        28601,
+        315,
+        6437,
+        11
+      ]
+    },
+    "finish_reasons": {
+      "one": "length"
+    }
+  },
+  "output_transparency": "PASS",
+  "transparent": true,
+  "observed_run_ns": 145641983,
+  "native_run_ns": 460798846,
+  "transport": {
+    "pid": 110759,
+    "bytes_sent": 2738,
+    "bytes_received": 1753,
+    "backend": "trace"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "case": "boundary",
+  "requests": [
+    "boundary"
+  ],
+  "baseline": null,
+  "observed": {
+    "token_ids": {
+      "boundary": [
+        16,
+        220,
+        16,
+        220
+      ],
+      "reuse": [
+        16,
+        220
+      ]
+    },
+    "finish_reasons": {
+      "boundary": "length",
+      "reuse": "length"
+    }
+  },
+  "output_transparency": "NOT_TESTED",
+  "transparent": false,
+  "observed_run_ns": 407709737,
+  "transport": {
+    "pid": 114310,
+    "bytes_sent": 2952,
+    "bytes_received": 1749,
+    "backend": "trace"
+  }
+}
