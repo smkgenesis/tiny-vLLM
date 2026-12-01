@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "clock": "CLOCK_MONOTONIC host observations; not GPU kernel timings",
+  "warmup": 1,
+  "repetitions": 5,
+  "rows": [
+    {
+      "mode": "native",
+      "model": "qwen_0_5b",
+      "workload": "long_context",
+      "prompt": "memory workload semantics memory workload semantics memory workload semantics memory workload semantics memory workload semantics memory workload semantics memory workload semantics memory workload semantics memory workload semantics memory workload semantics",
+      "max_tokens": 16,
+      "samples": [
+        {
+          "repetition": 0,
+          "duration_ns": 121234741,
+          "first_token_host_ns": null,
+          "token_ids": [
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 16,
+          "geometry": {}
+        },
+        {
+          "repetition": 1,
+          "duration_ns": 109733548,
+          "first_token_host_ns": null,
+          "token_ids": [
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 16,
+          "geometry": {}
+        },
+        {
+          "repetition": 2,
+          "duration_ns": 109192355,
+          "first_token_host_ns": null,
+          "token_ids": [
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 16,
+          "geometry": {}
+        },
+        {
+          "repetition": 3,
+          "duration_ns": 108871489,
+          "first_token_host_ns": null,
+          "token_ids": [
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 16,
+          "geometry": {}
+        },
+        {
+          "repetition": 4,
+          "duration_ns": 114817931,
+          "first_token_host_ns": null,
+          "token_ids": [
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938,
+            53596,
+            52694,
+            4938
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 16,
+          "geometry": {}
+        }
+      ],
+      "semantic_log": null,
+      "protocol_log": null,
+      "protocol_metrics": {}
+    }
+  ],
+  "summary": [
+    {
+      "model": "qwen_0_5b",
+      "workload": "long_context",
+      "mode": "native",
+      "repetitions": 5,
+      "median_ns": 109733548,
+      "min_ns": 108871489,
+      "max_ns": 121234741,
+      "relative_to_native_percent": 0.0,
+      "output_transparency": "PASS",
+      "generated_tokens": 16,
+      "geometry": {}
+    }
+  ]
+}

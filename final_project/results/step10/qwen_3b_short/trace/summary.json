@@ -1,0 +1,37 @@
+[
+  {
+    "model": "qwen_3b",
+    "workload": "short",
+    "mode": "trace",
+    "repetitions": 5,
+    "median_ns": 468380953,
+    "min_ns": 444949307,
+    "max_ns": 499930830,
+    "relative_to_native_percent": null,
+    "output_transparency": "NOT_TESTED",
+    "generated_tokens": 12,
+    "geometry": {
+      "block_size": 16,
+      "cache_layout": "single decoder-only KV cache group; prefix caching disabled",
+      "checkpoint_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "head_dim": 128,
+      "kv_cache_dtype": "bfloat16",
+      "kv_cache_dtype_config": "auto",
+      "kv_element_bytes": 2,
+      "model_id": "/home/smkgenesis/.cache/huggingface/hub/models--Qwen--Qwen2.5-3B-Instruct/snapshots/aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "monotonic_ns": 18145270683553,
+      "num_attention_layers": 36,
+      "num_kv_heads": 2,
+      "schema_version": 1,
+      "type": "SESSION",
+      "vllm_revision": "f0457fcf261115a926b1b7525cb9b965055908e2"
+    },
+    "backend_wall_ns": 6590937,
+    "post_model_wait_ns": 2939463,
+    "transactions": 19872,
+    "write_bytes": 3096576,
+    "read_bytes": 21897216,
+    "backend_cycles": 19872,
+    "protocol_bytes": 46947
+  }
+]

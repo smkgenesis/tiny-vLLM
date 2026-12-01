@@ -1,0 +1,15 @@
+[
+  {
+    "model": "llama32_1b",
+    "workload": "short",
+    "mode": "native",
+    "repetitions": 5,
+    "median_ns": 199122843,
+    "min_ns": 177486492,
+    "max_ns": 206648542,
+    "relative_to_native_percent": 0.0,
+    "output_transparency": "PASS",
+    "generated_tokens": 12,
+    "geometry": {}
+  }
+]

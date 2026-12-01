@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "clock": "CLOCK_MONOTONIC host observations; not GPU kernel timings",
+  "warmup": 1,
+  "repetitions": 5,
+  "rows": [
+    {
+      "mode": "native",
+      "model": "qwen_3b",
+      "workload": "short",
+      "prompt": "The sky is",
+      "max_tokens": 12,
+      "samples": [
+        {
+          "repetition": 0,
+          "duration_ns": 491855927,
+          "first_token_host_ns": null,
+          "token_ids": [
+            17779,
+            1119,
+            220,
+            16,
+            17,
+            6144,
+            25512,
+            11,
+            1817,
+            14064,
+            264,
+            2155
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 12,
+          "geometry": {}
+        },
+        {
+          "repetition": 1,
+          "duration_ns": 435078899,
+          "first_token_host_ns": null,
+          "token_ids": [
+            17779,
+            1119,
+            220,
+            16,
+            17,
+            6144,
+            25512,
+            11,
+            1817,
+            14064,
+            264,
+            2155
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 12,
+          "geometry": {}
+        },
+        {
+          "repetition": 2,
+          "duration_ns": 463270777,
+          "first_token_host_ns": null,
+          "token_ids": [
+            17779,
+            1119,
+            220,
+            16,
+            17,
+            6144,
+            25512,
+            11,
+            1817,
+            14064,
+            264,
+            2155
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 12,
+          "geometry": {}
+        },
+        {
+          "repetition": 3,
+          "duration_ns": 468669074,
+          "first_token_host_ns": null,
+          "token_ids": [
+            17779,
+            1119,
+            220,
+            16,
+            17,
+            6144,
+            25512,
+            11,
+            1817,
+            14064,
+            264,
+            2155
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 12,
+          "geometry": {}
+        },
+        {
+          "repetition": 4,
+          "duration_ns": 475685068,
+          "first_token_host_ns": null,
+          "token_ids": [
+            17779,
+            1119,
+            220,
+            16,
+            17,
+            6144,
+            25512,
+            11,
+            1817,
+            14064,
+            264,
+            2155
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 12,
+          "geometry": {}
+        }
+      ],
+      "semantic_log": null,
+      "protocol_log": null,
+      "protocol_metrics": {}
+    }
+  ],
+  "summary": [
+    {
+      "model": "qwen_3b",
+      "workload": "short",
+      "mode": "native",
+      "repetitions": 5,
+      "median_ns": 468669074,
+      "min_ns": 435078899,
+      "max_ns": 491855927,
+      "relative_to_native_percent": 0.0,
+      "output_transparency": "PASS",
+      "generated_tokens": 12,
+      "geometry": {}
+    }
+  ]
+}

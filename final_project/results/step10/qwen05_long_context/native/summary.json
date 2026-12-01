@@ -1,0 +1,15 @@
+[
+  {
+    "model": "qwen_0_5b",
+    "workload": "long_context",
+    "mode": "native",
+    "repetitions": 5,
+    "median_ns": 109733548,
+    "min_ns": 108871489,
+    "max_ns": 121234741,
+    "relative_to_native_percent": 0.0,
+    "output_transparency": "PASS",
+    "generated_tokens": 16,
+    "geometry": {}
+  }
+]

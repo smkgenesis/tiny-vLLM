@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "clock": "CLOCK_MONOTONIC host observations; not GPU kernel timings",
+  "warmup": 1,
+  "repetitions": 5,
+  "rows": [
+    {
+      "mode": "native",
+      "model": "qwen_0_5b",
+      "workload": "instruction",
+      "prompt": "Explain in one sentence why deterministic tests matter.",
+      "max_tokens": 16,
+      "samples": [
+        {
+          "repetition": 0,
+          "duration_ns": 129676262,
+          "first_token_host_ns": null,
+          "token_ids": [
+            34907,
+            4532,
+            7032,
+            525,
+            16587,
+            369,
+            22573,
+            429,
+            3162,
+            374,
+            14720,
+            323,
+            44107,
+            11,
+            438,
+            807
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 16,
+          "geometry": {}
+        },
+        {
+          "repetition": 1,
+          "duration_ns": 120145683,
+          "first_token_host_ns": null,
+          "token_ids": [
+            34907,
+            4532,
+            7032,
+            525,
+            16587,
+            369,
+            22573,
+            429,
+            3162,
+            374,
+            14720,
+            323,
+            44107,
+            11,
+            438,
+            807
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 16,
+          "geometry": {}
+        },
+        {
+          "repetition": 2,
+          "duration_ns": 112896764,
+          "first_token_host_ns": null,
+          "token_ids": [
+            34907,
+            4532,
+            7032,
+            525,
+            16587,
+            369,
+            22573,
+            429,
+            3162,
+            374,
+            14720,
+            323,
+            44107,
+            11,
+            438,
+            807
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 16,
+          "geometry": {}
+        },
+        {
+          "repetition": 3,
+          "duration_ns": 113020146,
+          "first_token_host_ns": null,
+          "token_ids": [
+            34907,
+            4532,
+            7032,
+            525,
+            16587,
+            369,
+            22573,
+            429,
+            3162,
+            374,
+            14720,
+            323,
+            44107,
+            11,
+            438,
+            807
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 16,
+          "geometry": {}
+        },
+        {
+          "repetition": 4,
+          "duration_ns": 113775738,
+          "first_token_host_ns": null,
+          "token_ids": [
+            34907,
+            4532,
+            7032,
+            525,
+            16587,
+            369,
+            22573,
+            429,
+            3162,
+            374,
+            14720,
+            323,
+            44107,
+            11,
+            438,
+            807
+          ],
+          "finish_reason": "length",
+          "generated_tokens": 16,
+          "geometry": {}
+        }
+      ],
+      "semantic_log": null,
+      "protocol_log": null,
+      "protocol_metrics": {}
+    }
+  ],
+  "summary": [
+    {
+      "model": "qwen_0_5b",
+      "workload": "instruction",
+      "mode": "native",
+      "repetitions": 5,
+      "median_ns": 113775738,
+      "min_ns": 112896764,
+      "max_ns": 129676262,
+      "relative_to_native_percent": 0.0,
+      "output_transparency": "PASS",
+      "generated_tokens": 16,
+      "geometry": {}
+    }
+  ]
+}
