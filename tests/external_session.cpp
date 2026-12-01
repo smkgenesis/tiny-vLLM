@@ -46,6 +46,16 @@ bool rejects_bad_progression() {
     catch (const Error&) { return true; }
     return false;
 }
+bool rejects_changed_prompt_boundary() {
+    auto c = config(); TraceBackend backend; NullSink sink; Stats stats;
+    ExternalSession session(c, backend, sink, stats);
+    try {
+        session.execute_iteration(0, {plan(0, "A", 2, 0, 2, 0)});
+        session.apply_result(0, {});
+        session.execute_iteration(1, {plan(1, "A", 3, 2, 3, 0)});
+    } catch (const Error&) { return true; }
+    return false;
+}
 class StuckBackend final : public Backend {
 public:
     bool try_submit(const MemoryRequest&) override { return true; }
@@ -86,7 +96,7 @@ int main() {
     if (after_first == 0 || stats.generated <= after_first || stats.generated != stats.completed
         || stats.completed_requests != 2 || stats.active_requests != 0 || stats.valid_kv_bytes != 0
         || sink.completed_ids.size() != stats.completed || !stable_ids || !reused_address || !rejects_conflicting_owner()
-        || !rejects_bad_progression() || !rejects_timeout()) {
+        || !rejects_bad_progression() || !rejects_changed_prompt_boundary() || !rejects_timeout()) {
         std::cerr << "external persistent-session invariant failed\n";
         return 1;
     }

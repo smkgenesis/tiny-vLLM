@@ -12,6 +12,7 @@ from vllm import LLMEngine, SamplingParams
 from vllm.engine.arg_utils import EngineArgs
 
 from semantic_adapter import SemanticObserver
+from live_transport import LiveTransport
 
 
 def make_engine(model, batch_tokens):
@@ -64,7 +65,12 @@ def main():
     parser.add_argument("--log", required=True)
     parser.add_argument("--summary", required=True)
     parser.add_argument("--vllm-revision", required=True)
+    parser.add_argument("--live-executable")
+    parser.add_argument("--protocol-log")
+    parser.add_argument("--transaction-bytes", type=int, default=4096)
     args = parser.parse_args()
+    if bool(args.live_executable) != bool(args.protocol_log):
+        parser.error("--live-executable and --protocol-log must be used together")
     requests = workload("single" if args.case == "transparency" else args.case)
     batch_tokens = 32 if args.case == "chunked" else 256
     log = Path(args.log)
@@ -78,19 +84,30 @@ def main():
     else:
         baseline = None
     engine = make_engine(args.model, batch_tokens)
+    transport = None
     try:
         with log.open("w") as stream:
-            SemanticObserver(engine, stream, args.model, args.vllm_revision)
+            if args.live_executable:
+                transport = LiveTransport(args.live_executable, args.protocol_log,
+                                          transaction_bytes=args.transaction_bytes)
+            SemanticObserver(engine, stream, args.model, args.vllm_revision, transport)
             observed = run(engine, requests)
             if args.case == "boundary":
                 # Submit only after the first request is fully released so the
                 # native allocator, not this program, decides whether to reuse.
                 observed = combine(observed, run(engine, [("reuse", "again " * 20, 2)]))
     finally:
-        engine.engine_core.shutdown()
+        try:
+            if transport:
+                transport.close()
+        finally:
+            engine.engine_core.shutdown()
     result = {"case": args.case, "requests": [row[0] for row in requests],
               "baseline": baseline, "observed": observed,
               "transparent": baseline is None or baseline == observed}
+    if transport:
+        result["transport"] = {"pid": transport.pid, "bytes_sent": transport.bytes_sent,
+                               "bytes_received": transport.bytes_received}
     Path(args.summary).write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, sort_keys=True))
     raise SystemExit(0 if result["transparent"] else 1)

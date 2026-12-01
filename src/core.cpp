@@ -335,6 +335,7 @@ struct ExternalSession::Impl {
     Stats& stats;
     TransactionDriver driver;
     std::map<std::string, U64> computed;
+    std::map<std::string, U64> prompt_tokens;
     std::map<std::string, std::vector<U64>> mappings;
     std::map<U64, std::string> owners;
     std::set<std::string> finished;
@@ -376,6 +377,9 @@ void ExternalSession::execute_iteration(U64 iteration, const std::vector<Externa
             throw Error("protocol_error", "Duplicate request in external iteration");
         if (state.finished.contains(source.request_id))
             throw Error("protocol_error", "External work scheduled for finished request");
+        const auto prompt = state.prompt_tokens.find(source.request_id);
+        if (prompt != state.prompt_tokens.end() && prompt->second != source.prompt_tokens)
+            throw Error("protocol_error", "External request prompt boundary changed");
         if (source.token_begin != state.computed[source.request_id])
             throw Error("protocol_error", "Non-contiguous external token range");
         if (source.token_begin < source.prompt_tokens && source.token_end > source.prompt_tokens)
@@ -403,6 +407,7 @@ void ExternalSession::execute_iteration(U64 iteration, const std::vector<Externa
             (void)times(extent, state.config.dtype_bytes);
         }
         const bool newly_active = prior.empty();
+        state.prompt_tokens.emplace(source.request_id, source.prompt_tokens);
         for (const auto block : source.block_table) state.owners.emplace(block, source.request_id);
         prior = source.block_table;
         if (newly_active) {
@@ -452,6 +457,7 @@ void ExternalSession::apply_result(U64 iteration, const std::vector<ExternalComp
         --state.stats.active_requests;
         state.finished.insert(completion.request_id);
             state.mappings.erase(mapped);
+            state.prompt_tokens.erase(completion.request_id);
         }
         ++state.next_iteration;
         state.pending_requests.clear();

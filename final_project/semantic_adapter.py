@@ -11,7 +11,7 @@ from pathlib import Path
 class SemanticObserver:
     schema_version = 1
 
-    def __init__(self, engine, stream, model_id, vllm_revision):
+    def __init__(self, engine, stream, model_id, vllm_revision, transport=None):
         self.engine = engine
         self.core = engine.engine_core.engine_core
         self.scheduler = self.core.scheduler
@@ -19,6 +19,7 @@ class SemanticObserver:
         self.iteration = 0
         self.current = None
         self.block_owner = {}
+        self.transport = transport
         self._guard_configuration()
         self._emit_session(model_id, vllm_revision)
         self._wrap()
@@ -35,7 +36,7 @@ class SemanticObserver:
         dtype = config.model_config.dtype
         effective_dtype = str(dtype).removeprefix("torch.")
         checkpoint = Path(model_id)
-        self.emit({
+        event = {
             "type": "SESSION", "model_id": model_id, "vllm_revision": revision,
             "checkpoint_revision": (checkpoint.name
                                     if checkpoint.parent.name == "snapshots" else None),
@@ -47,7 +48,10 @@ class SemanticObserver:
             "kv_element_bytes": dtype.itemsize,
             "block_size": self.scheduler.block_size,
             "cache_layout": "single decoder-only KV cache group; prefix caching disabled",
-        })
+        }
+        self.emit(event)
+        if self.transport:
+            self.transport.start(event)
 
     def _guard_configuration(self):
         config = self.engine.vllm_config
@@ -129,7 +133,10 @@ class SemanticObserver:
             ], "released": []}
             for request in self.current["requests"]:
                 self._claim_blocks(request["request_id"], request["block_table"])
-            self.emit({"type": "PLAN", **self.current})
+            event = {"type": "PLAN", **self.current}
+            self.emit(event)
+            if self.transport:
+                self.transport.plan(event)
             return output
 
         def observed_execute(output, *args, **kwargs):
@@ -182,8 +189,11 @@ class SemanticObserver:
                              "finish_reason": (str(core_output.finish_reason)
                                                if core_output and core_output.finish_reason else None),
                              "block_table": self._blocks(request_id) if request else None})
-            self.emit({"type": "RESULT", "iteration": self.iteration,
-                       "requests": rows, "released": self.current["released"]})
+            event = {"type": "RESULT", "iteration": self.iteration,
+                     "requests": rows, "released": self.current["released"]}
+            self.emit(event)
+            if self.transport:
+                self.transport.result(event)
             self.iteration += 1
             self.current = None
             return result

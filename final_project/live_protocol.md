@@ -1,0 +1,28 @@
+# Live synchronization protocol
+
+`tiny-vllm-live` is one persistent stdin/stdout subprocess. Both directions
+use one JSON object per line. JSON input is parsed by the existing yaml-cpp
+dependency; the protocol smoke test verifies this path directly.
+
+| Direction | Message | Meaning |
+| --- | --- | --- |
+| Python → C++ | `SESSION` | One model/cache geometry and TraceBackend limits. |
+| C++ → Python | `READY` | `ExternalSession` exists. |
+| Python → C++ | `PLAN` | Current scheduler iteration and one cache-group block tables. |
+| C++ → Python | `BACKEND_DONE` | All transactions for that PLAN completed; per-iteration deltas and zero outstanding count. |
+| Python → C++ | `RESULT` | Actual vLLM release records after model execution/state update. |
+| C++ → Python | `COMMITTED` | Result lifecycle applied and the next PLAN is allowed. |
+| Python → C++ | `CLOSE` | Live session is finished. |
+| C++ → Python | `CLOSED` | No active block ownership remains. |
+| C++ → Python | `ERROR` | Terminal protocol/backend failure; process exits nonzero. |
+
+`ExternalSession` has only two live phases: ready and awaiting RESULT. PLAN is
+rejected while a RESULT is pending; RESULT is rejected unless it matches the
+completed PLAN iteration. A failed operation marks the session terminally
+failed, rather than attempting rollback. `CLOSE` rejects active ownership.
+
+The Python observer sends PLAN immediately after `Scheduler.schedule()` and
+waits for `BACKEND_DONE` before `model_executor.execute_model()` begins. It
+sends RESULT after `Scheduler.update_from_output()` observes the native result,
+then waits for COMMITTED. This initial implementation is deliberately
+serialized; it makes no overlap claim and transfers no numerical tensors.
