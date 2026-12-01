@@ -1,0 +1,65 @@
+{
+  "serving_steps": 16,
+  "submitted": [
+    {
+      "request_id": "r0",
+      "submit_after": 0,
+      "monotonic_ns": 23027042416873
+    },
+    {
+      "request_id": "r1",
+      "submit_after": 0,
+      "monotonic_ns": 23027042718125
+    }
+  ],
+  "token_ids": {
+    "r0": [
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266
+    ],
+    "r1": [
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266,
+      2266
+    ]
+  },
+  "finish_reasons": {
+    "r0": "length",
+    "r1": "length"
+  },
+  "runner": {
+    "max_model_len": 256,
+    "max_num_seqs": 2,
+    "max_num_batched_tokens": 512,
+    "gpu_memory_utilization": 0.5,
+    "backend_delay_ms": 0
+  },
+  "joined": false
+}

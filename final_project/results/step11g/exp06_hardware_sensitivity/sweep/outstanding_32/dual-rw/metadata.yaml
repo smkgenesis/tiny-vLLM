@@ -1,0 +1,14 @@
+status: ok
+error: ""
+backend: verilator_reference_rtl
+architecture: dual-rw
+rtl_model: synthetic descriptor FIFO(s) and fixed-latency engine(s); no data payload
+test_fault: none
+cycle_semantics: post-reset rising edges; frontend accepted at edge boundary N, earliest RTL handshake N+1
+access_policy: prefill_store_decode_scan
+source_revision_at_configure: fef1b01bb81416a71c7f1b3bdb96760de8f91478
+source_dirty_at_configure: true
+compiler: 13.3.0
+host_elapsed_seconds: 0.092982780000000001
+summary_semantics: complete workload
+upstream_comparison: not_run

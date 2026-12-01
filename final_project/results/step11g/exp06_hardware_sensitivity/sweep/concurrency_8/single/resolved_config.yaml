@@ -1,0 +1,273 @@
+model:
+  num_layers: 24
+  kv_heads: 2
+  head_dim: 64
+  dtype_bytes: 2
+scheduler:
+  max_tokens_per_step: 256
+  prefill_chunk_tokens: 256
+  max_active_requests: 64
+kv_cache:
+  block_tokens: 16
+  pool_blocks: 192
+driver:
+  transaction_bytes: 4096
+  max_outstanding: 8
+  max_backend_cycles: 100000000
+requests:
+  - id: r0
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r1
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r2
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r3
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r4
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r5
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r6
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r7
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r8
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r9
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r10
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r11
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r12
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r13
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r14
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r15
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r16
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r17
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r18
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r19
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r20
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r21
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r22
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r23
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r24
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r25
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r26
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r27
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r28
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r29
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r30
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r31
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r32
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r33
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r34
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r35
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r36
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r37
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r38
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r39
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r40
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r41
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r42
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r43
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r44
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r45
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r46
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r47
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r48
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r49
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r50
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r51
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r52
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r53
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r54
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r55
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r56
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r57
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r58
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r59
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r60
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r61
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r62
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r63
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32

@@ -1,0 +1,56 @@
+{
+  "serving_steps": 32,
+  "submitted": [
+    {
+      "request_id": "r0",
+      "submit_after": 0,
+      "monotonic_ns": 21357779768308
+    }
+  ],
+  "token_ids": {
+    "r0": [
+      16,
+      13,
+      28338,
+      271,
+      1986,
+      2197,
+      5707,
+      264,
+      15817,
+      8474,
+      389,
+      1246,
+      311,
+      3270,
+      264,
+      2266,
+      5114,
+      369,
+      264,
+      3412,
+      2390,
+      13,
+      362,
+      2266,
+      5114,
+      374,
+      264,
+      16587,
+      3692,
+      315,
+      894,
+      3412
+    ]
+  },
+  "finish_reasons": {
+    "r0": "length"
+  },
+  "runner": {
+    "max_model_len": 256,
+    "max_num_seqs": 1,
+    "max_num_batched_tokens": 256,
+    "gpu_memory_utilization": 0.5
+  },
+  "joined": true
+}

@@ -1,0 +1,113 @@
+{
+  "serving_steps": 16,
+  "submitted": [
+    {
+      "request_id": "r0",
+      "submit_after": 0,
+      "monotonic_ns": 22873717389730
+    },
+    {
+      "request_id": "r1",
+      "submit_after": 0,
+      "monotonic_ns": 22873717612181
+    },
+    {
+      "request_id": "r2",
+      "submit_after": 0,
+      "monotonic_ns": 22873717764183
+    },
+    {
+      "request_id": "r3",
+      "submit_after": 0,
+      "monotonic_ns": 22873717897721
+    }
+  ],
+  "token_ids": {
+    "r0": [
+      16,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15
+    ],
+    "r1": [
+      16,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15
+    ],
+    "r2": [
+      16,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15
+    ],
+    "r3": [
+      16,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15
+    ]
+  },
+  "finish_reasons": {
+    "r0": "length",
+    "r1": "length",
+    "r2": "length",
+    "r3": "length"
+  },
+  "runner": {
+    "max_model_len": 128,
+    "max_num_seqs": 4,
+    "max_num_batched_tokens": 512,
+    "gpu_memory_utilization": 0.5,
+    "backend_delay_ms": 0
+  },
+  "joined": false
+}
