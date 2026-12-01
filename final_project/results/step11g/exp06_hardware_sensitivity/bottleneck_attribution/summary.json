@@ -1,0 +1,131 @@
+{
+  "purpose": "Fixed 16-request population; vary active-request limit only.",
+  "dependency_model": "Frozen AccessCursor phase barriers and one-offered driver apply.",
+  "results": [
+    {
+      "active_limit": 1,
+      "total_requests": 16,
+      "completed_transactions": 167424,
+      "read_bytes": 195035136,
+      "write_bytes": 9240576,
+      "backend_cycles": 550656,
+      "completion_span_cycles": 550655,
+      "overlap_cycles": 0,
+      "read_only_cycles": 354816,
+      "write_only_cycles": 147456,
+      "idle_cycles": 48384,
+      "peak_queue": 7,
+      "request_stall_cycles": 0,
+      "driver_wait_reasons": {
+        "outstanding_limit": 17280
+      },
+      "rtl_cycle_observations": {
+        "cycles": 550656,
+        "read_busy": 354816,
+        "write_busy": 147456,
+        "both_busy": 0,
+        "queue_full": 0
+      }
+    },
+    {
+      "active_limit": 2,
+      "total_requests": 16,
+      "completed_transactions": 167424,
+      "read_bytes": 195035136,
+      "write_bytes": 9240576,
+      "backend_cycles": 367376,
+      "completion_span_cycles": 367375,
+      "overlap_cycles": 135408,
+      "read_only_cycles": 219408,
+      "write_only_cycles": 12048,
+      "idle_cycles": 512,
+      "peak_queue": 7,
+      "request_stall_cycles": 0,
+      "driver_wait_reasons": {
+        "outstanding_limit": 134448
+      },
+      "rtl_cycle_observations": {
+        "cycles": 367376,
+        "read_busy": 354816,
+        "write_busy": 147456,
+        "both_busy": 135408,
+        "queue_full": 0
+      }
+    },
+    {
+      "active_limit": 4,
+      "total_requests": 16,
+      "completed_transactions": 167424,
+      "read_bytes": 195035136,
+      "write_bytes": 9240576,
+      "backend_cycles": 366232,
+      "completion_span_cycles": 366231,
+      "overlap_cycles": 137764,
+      "read_only_cycles": 218520,
+      "write_only_cycles": 9692,
+      "idle_cycles": 256,
+      "peak_queue": 7,
+      "request_stall_cycles": 0,
+      "driver_wait_reasons": {
+        "outstanding_limit": 193824
+      },
+      "rtl_cycle_observations": {
+        "cycles": 366232,
+        "read_busy": 356284,
+        "write_busy": 147456,
+        "both_busy": 137764,
+        "queue_full": 0
+      }
+    },
+    {
+      "active_limit": 8,
+      "total_requests": 16,
+      "completed_transactions": 167424,
+      "read_bytes": 195035136,
+      "write_bytes": 9240576,
+      "backend_cycles": 421366,
+      "completion_span_cycles": 421365,
+      "overlap_cycles": 81034,
+      "read_only_cycles": 273782,
+      "write_only_cycles": 66422,
+      "idle_cycles": 128,
+      "peak_queue": 7,
+      "request_stall_cycles": 0,
+      "driver_wait_reasons": {
+        "outstanding_limit": 252342
+      },
+      "rtl_cycle_observations": {
+        "cycles": 421366,
+        "read_busy": 354816,
+        "write_busy": 147456,
+        "both_busy": 81034,
+        "queue_full": 0
+      }
+    },
+    {
+      "active_limit": 16,
+      "total_requests": 16,
+      "completed_transactions": 167424,
+      "read_bytes": 195035136,
+      "write_bytes": 9240576,
+      "backend_cycles": 474653,
+      "completion_span_cycles": 474652,
+      "overlap_cycles": 27683,
+      "read_only_cycles": 327133,
+      "write_only_cycles": 119773,
+      "idle_cycles": 64,
+      "peak_queue": 7,
+      "request_stall_cycles": 0,
+      "driver_wait_reasons": {
+        "outstanding_limit": 306493
+      },
+      "rtl_cycle_observations": {
+        "cycles": 474653,
+        "read_busy": 354816,
+        "write_busy": 147456,
+        "both_busy": 27683,
+        "queue_full": 0
+      }
+    }
+  ]
+}

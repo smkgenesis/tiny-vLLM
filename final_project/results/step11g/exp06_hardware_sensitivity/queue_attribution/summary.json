@@ -1,0 +1,61 @@
+{
+  "fixed_workload": "composition_mixed",
+  "results": [
+    {
+      "fifo_depth": 2,
+      "transactions": 34272,
+      "completion_span_cycles": 92226,
+      "overlap_cycles": 15428,
+      "peak_queue": 2,
+      "request_stall_cycles": 52387,
+      "driver_wait_reasons": {
+        "backend_staging": 49908
+      }
+    },
+    {
+      "fifo_depth": 4,
+      "transactions": 34272,
+      "completion_span_cycles": 91294,
+      "overlap_cycles": 16025,
+      "peak_queue": 4,
+      "request_stall_cycles": 48196,
+      "driver_wait_reasons": {
+        "backend_staging": 44666
+      }
+    },
+    {
+      "fifo_depth": 8,
+      "transactions": 34272,
+      "completion_span_cycles": 88910,
+      "overlap_cycles": 18280,
+      "peak_queue": 6,
+      "request_stall_cycles": 37721,
+      "driver_wait_reasons": {
+        "backend_staging": 36267,
+        "outstanding_limit": 383
+      }
+    },
+    {
+      "fifo_depth": 16,
+      "transactions": 34272,
+      "completion_span_cycles": 85946,
+      "overlap_cycles": 18736,
+      "peak_queue": 7,
+      "request_stall_cycles": 0,
+      "driver_wait_reasons": {
+        "outstanding_limit": 29127
+      }
+    },
+    {
+      "fifo_depth": 32,
+      "transactions": 34272,
+      "completion_span_cycles": 85946,
+      "overlap_cycles": 18736,
+      "peak_queue": 7,
+      "request_stall_cycles": 0,
+      "driver_wait_reasons": {
+        "outstanding_limit": 29127
+      }
+    }
+  ]
+}

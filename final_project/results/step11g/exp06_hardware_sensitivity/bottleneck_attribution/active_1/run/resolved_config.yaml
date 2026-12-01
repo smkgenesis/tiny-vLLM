@@ -1,0 +1,81 @@
+model:
+  num_layers: 24
+  kv_heads: 2
+  head_dim: 64
+  dtype_bytes: 2
+scheduler:
+  max_tokens_per_step: 256
+  prefill_chunk_tokens: 256
+  max_active_requests: 1
+kv_cache:
+  block_tokens: 16
+  pool_blocks: 48
+driver:
+  transaction_bytes: 4096
+  max_outstanding: 8
+  max_backend_cycles: 100000000
+requests:
+  - id: r0
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r1
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r2
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r3
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r4
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r5
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r6
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r7
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r8
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r9
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r10
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r11
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r12
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r13
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r14
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
+  - id: r15
+    arrival_step: 0
+    prompt_tokens: 16
+    output_tokens: 32
