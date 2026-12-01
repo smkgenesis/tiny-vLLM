@@ -5,6 +5,7 @@ touches model/KV tensors.
 """
 import json
 import time
+from pathlib import Path
 
 
 class SemanticObserver:
@@ -17,6 +18,8 @@ class SemanticObserver:
         self.stream = stream
         self.iteration = 0
         self.current = None
+        self.block_owner = {}
+        self._guard_configuration()
         self._emit_session(model_id, vllm_revision)
         self._wrap()
 
@@ -29,15 +32,41 @@ class SemanticObserver:
     def _emit_session(self, model_id, revision):
         config = self.engine.vllm_config
         model = config.model_config.hf_config
+        dtype = config.model_config.dtype
+        effective_dtype = str(dtype).removeprefix("torch.")
+        checkpoint = Path(model_id)
         self.emit({
             "type": "SESSION", "model_id": model_id, "vllm_revision": revision,
+            "checkpoint_revision": (checkpoint.name
+                                    if checkpoint.parent.name == "snapshots" else None),
             "num_attention_layers": model.num_hidden_layers,
             "num_kv_heads": model.num_key_value_heads,
             "head_dim": getattr(model, "head_dim", model.hidden_size // model.num_attention_heads),
-            "kv_cache_dtype": str(config.cache_config.cache_dtype),
+            "kv_cache_dtype_config": str(config.cache_config.cache_dtype),
+            "kv_cache_dtype": effective_dtype,
+            "kv_element_bytes": dtype.itemsize,
             "block_size": self.scheduler.block_size,
             "cache_layout": "single decoder-only KV cache group; prefix caching disabled",
         })
+
+    def _guard_configuration(self):
+        config = self.engine.vllm_config
+        model = config.model_config.hf_config
+        failures = []
+        if type(self.engine.engine_core).__name__ != "InprocClient":
+            failures.append("requires V1 InprocClient")
+        if self.core.async_scheduling:
+            failures.append("asynchronous scheduling is unsupported")
+        if config.cache_config.enable_prefix_caching:
+            failures.append("prefix caching is unsupported")
+        if config.speculative_config is not None or self.scheduler.num_lookahead_tokens:
+            failures.append("speculative decoding is unsupported")
+        if getattr(model, "is_encoder_decoder", False):
+            failures.append("encoder-decoder models are unsupported")
+        if self.scheduler.kv_cache_manager.num_kv_cache_groups != 1:
+            failures.append("requires exactly one KV-cache group")
+        if failures:
+            raise RuntimeError("SemanticObserver unsupported configuration: " + "; ".join(failures))
 
     def _blocks(self, request_id):
         return [list(group) for group in self.scheduler.kv_cache_manager.get_block_ids(request_id)]
@@ -54,6 +83,17 @@ class SemanticObserver:
             "token_range": [begin, begin + scheduled],
             "block_table": self._blocks(request_id),
         }
+
+    @staticmethod
+    def _flat_blocks(table):
+        return {(group, block) for group, blocks in enumerate(table) for block in blocks}
+
+    def _claim_blocks(self, request_id, table):
+        for block in self._flat_blocks(table):
+            owner = self.block_owner.get(block)
+            if owner is not None and owner != request_id:
+                raise RuntimeError(f"SemanticObserver unsupported shared KV block {block}")
+            self.block_owner[block] = request_id
 
     @staticmethod
     def _scheduled_before(output):
@@ -75,12 +115,16 @@ class SemanticObserver:
         free = self.scheduler.kv_cache_manager.free
 
         def observed_schedule():
+            if self.current is not None:
+                raise RuntimeError("SemanticObserver schedule before prior RESULT")
             output = schedule()
             self.current_before = self._scheduled_before(output)
             self.current = {"iteration": self.iteration, "requests": [
                 self._request(request_id, count)
                 for request_id, count in output.num_scheduled_tokens.items()
             ], "released": []}
+            for request in self.current["requests"]:
+                self._claim_blocks(request["request_id"], request["block_table"])
             self.emit({"type": "PLAN", **self.current})
             return output
 
@@ -89,8 +133,22 @@ class SemanticObserver:
             return execute(output, *args, **kwargs)
 
         def observed_free(request):
-            self.current["released"].append({"request_id": request.request_id,
-                                               "block_table": self._blocks(request.request_id)})
+            if self.current is None:
+                raise RuntimeError("SemanticObserver release outside an iteration")
+            planned = {row["request_id"] for row in self.current["requests"]}
+            if request.request_id not in planned:
+                raise RuntimeError("SemanticObserver unsupported release timing")
+            table = self._blocks(request.request_id)
+            self.current["released"].append({
+                "request_id": request.request_id, "block_table": table,
+                "terminal_state": {"computed_tokens": request.num_computed_tokens,
+                                   "generated_tokens": len(request.output_token_ids),
+                                   "finished": request.is_finished(), "source": "free_hook"},
+            })
+            for block in self._flat_blocks(table):
+                if self.block_owner.get(block) != request.request_id:
+                    raise RuntimeError("SemanticObserver release of unowned KV block")
+                del self.block_owner[block]
             return free(request)
 
         def observed_update(output, model_output):
@@ -105,11 +163,17 @@ class SemanticObserver:
                 request = self.scheduler.requests.get(request_id)
                 core_output = accepted.get(request_id)
                 generated = list(core_output.new_token_ids) if core_output else []
+                terminal = next((item["terminal_state"] for item in self.current["released"]
+                                 if item["request_id"] == request_id), None)
+                if request is None and terminal is None:
+                    raise RuntimeError("SemanticObserver lost terminal request state")
                 rows.append({"request_id": request_id, "generated_token_ids": generated,
                              "computed_tokens_after": (request.num_computed_tokens if request
-                                                       else planned[request_id]["token_range"][1]),
+                                                       else terminal["computed_tokens"]),
+                             "computed_tokens_source": "request" if request else terminal["source"],
                              "generated_tokens_total": (len(request.output_token_ids) if request
-                                                        else planned[request_id]["generated_tokens_before"] + len(generated)),
+                                                        else terminal["generated_tokens"]),
+                             "generated_tokens_source": "request" if request else terminal["source"],
                              "finished": bool(core_output and core_output.finished),
                              "finish_reason": (str(core_output.finish_reason)
                                                if core_output and core_output.finish_reason else None),
@@ -117,6 +181,7 @@ class SemanticObserver:
             self.emit({"type": "RESULT", "iteration": self.iteration,
                        "requests": rows, "released": self.current["released"]})
             self.iteration += 1
+            self.current = None
             return result
 
         self.scheduler.schedule = observed_schedule

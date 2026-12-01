@@ -32,16 +32,34 @@ All logs are in `final_project/results/` and validate with
 
 | Experiment | Observation | Result |
 | --- | --- | --- |
-| E1 single | prefill then six decode outputs and release | PASS |
+| E1 single | prefill output plus five decode iterations, then release | PASS |
 | E2 chunked prefill | ranges [0,32), [32,64), [64,81) | PASS |
 | E3 multi | two distinct request IDs; short request releases first | PASS |
 | E4 boundary/lifecycle | 16-token blocks; [0,29) used blocks 1,2 and was released | PASS |
 | E4 reuse | subsequent [0,21) received blocks 3,4 after 1,2 release | NOT OBSERVED (honest) |
 | E5 transparency | baseline and observed IDs `[264,6233,1992,13,1084,374]`, finish `length` | PASS |
 
-The validator's seven synthetic cases pass: normal stream, missing RESULT,
-duplicate iteration, invalid range, inconsistent generated count, insufficient
-block table, and scheduling a finished request.
+The strengthened validator's ten synthetic cases pass. They include the
+previous normal/missing-result/range/finished-request cases plus a cumulative
+generated count of 100, reordered execution events, duplicate block ownership,
+incorrect release, mismatched request identity, and duplicate SESSION.
+
+## Independent-review corrections
+
+The SESSION record now separates `kv_cache_dtype_config: "auto"` from the
+runtime effective `kv_cache_dtype: "bfloat16"` and records
+`kv_element_bytes: 2`, read from the pinned runtime model dtype rather than a
+model-specific literal. It also records the local checkpoint revision.
+
+The observer now rejects non-Inproc, async, prefix-cache, speculative,
+encoder-decoder, or non-single-group configurations. It rejects shared KV
+blocks and release outside the current supported iteration. Its free hook
+captures terminal computed/generated counts before the authoritative removal;
+RESULT labels every count as direct request state or `free_hook` state.
+
+The validator now checks stream order, all four per-iteration event types,
+request identity correspondence, frontiers, exact cumulative token arithmetic,
+block ownership/coverage/release, completion, and end-of-stream leaks.
 
 ## STEP 02 corrections and unresolved dependency work
 
@@ -109,9 +127,12 @@ Validate each resulting log with `python3 validate_semantics.py <log>`.
 
 ## Size accounting
 
-Step 03 adds 273 production Python lines (observer, runner, validator), 50
-test lines, and 152 dedicated documentation/report lines (schema plus this
-report). The five JSON/NDJSON result pairs total 256 lines and 28,690 bytes.
+Step 03 now contains 400 production Python lines (observer, runner, validator)
+and 63 test lines. The independent-review correction adds 127 production and
+13 test lines, solely for explicit guards, terminal-state provenance, and the
+validation ledger. The schema plus report contain 174 documentation/report
+lines. The five JSON/NDJSON result pairs remain small reproducibility
+artifacts.
 They are retained as small reproducibility artifacts; no build products,
 models, virtual environments, third-party sources, or large raw logs are
 tracked.
