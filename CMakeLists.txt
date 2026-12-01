@@ -35,7 +35,7 @@ elseif(source_changes)
     set(SOURCE_DIRTY "true")
 endif()
 
-add_library(tiny-vllm-core src/config.cpp src/core.cpp)
+add_library(tiny-vllm-core src/config.cpp src/core.cpp src/workload.cpp src/driver.cpp)
 target_include_directories(tiny-vllm-core PUBLIC include)
 target_link_libraries(tiny-vllm-core PUBLIC yaml-cpp::yaml-cpp)
 target_compile_options(tiny-vllm-core PRIVATE -Wall -Wextra -Wpedantic)

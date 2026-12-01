@@ -1,0 +1,75 @@
+{
+  "overall": "PASS",
+  "results": [
+    {
+      "contract": "C01",
+      "status": "PASS",
+      "domain": "CPU records",
+      "evidence": "external_session C++ smoke and recorded PLAN evidence",
+      "detail": ""
+    },
+    {
+      "contract": "C02",
+      "status": "PASS",
+      "domain": "CPU records",
+      "evidence": "semantic validator and focused single record",
+      "detail": ""
+    },
+    {
+      "contract": "C03",
+      "status": "PASS",
+      "domain": "CPU records",
+      "evidence": "independent byte oracle over focused_single",
+      "detail": ""
+    },
+    {
+      "contract": "C04",
+      "status": "PASS",
+      "domain": "CPU records",
+      "evidence": "external-session ownership/release tests",
+      "detail": ""
+    },
+    {
+      "contract": "C05",
+      "status": "PASS",
+      "domain": "CPU records",
+      "evidence": "protocol ordering and transaction accounting",
+      "detail": ""
+    },
+    {
+      "contract": "C06",
+      "status": "PASS",
+      "domain": "GPU/RTL record",
+      "evidence": "focused native-versus-joined deterministic comparison",
+      "detail": ""
+    },
+    {
+      "contract": "C07",
+      "status": "PASS",
+      "domain": "GPU/RTL record",
+      "evidence": "RTL timeout protocol",
+      "detail": ""
+    },
+    {
+      "contract": "backend:rtl",
+      "status": "PASS",
+      "domain": "Verilator record",
+      "evidence": "rtl_validation_summary.json",
+      "detail": ""
+    },
+    {
+      "contract": "backend:trace",
+      "status": "PASS",
+      "domain": "Trace record",
+      "evidence": "focused_validation_summary.json",
+      "detail": ""
+    },
+    {
+      "contract": "negative-fixtures",
+      "status": "PASS",
+      "domain": "CPU-only",
+      "evidence": "12 deliberate violations",
+      "detail": "bad_address_coverage, changed_interval, continue_after_failure, duplicate_completion, fabricated_transparency, incomplete_response, mapping_reorder, missing_transaction, ownership_conflict, plan_before_committed, premature_release, unknown_completion"
+    }
+  ]
+}

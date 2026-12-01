@@ -34,13 +34,7 @@ U64 times(U64 a, U64 b) {
 }
 U64 ceil_div(U64 a, U64 b) { return a / b + (a % b != 0); }
 
-struct StepPlan {
-    std::size_t owner;
-    std::string_view request_id;
-    U64 step, begin, end, frontier;
-    bool prefill;
-    std::span<const U64> blocks;
-};
+using StepPlan = ExecutionPlan;
 struct RequestState {
     U64 computed{}, outputs{}, reservation{};
     std::vector<U64> blocks;
@@ -116,125 +110,6 @@ public:
     }
 };
 
-// A lazy, per-request phase cursor. Reads and later layers become eligible only
-// when every accepted transaction in the previous phase has completed.
-class AccessCursor {
-    const Config& c_;
-    const StepPlan& plan_;
-    U64 kv_{}, head_{}, token_{}, address_{}, remaining_{};
-    bool exhausted_{};
-    U64 begin() const { return write ? plan_.begin : 0; }
-    void reset_range() { kv_ = head_ = 0; token_ = begin(); remaining_ = 0; exhausted_ = false; }
-public:
-    U64 layer{}, pending{};
-    bool write{true}, done{};
-    AccessCursor(const Config& c, const StepPlan& plan) : c_(c), plan_(plan), token_(plan.begin) {}
-    std::optional<MemoryRequest> next() {
-        while (!done) {
-            if (exhausted_) {
-                if (pending) return std::nullopt;
-                if (write && !plan_.prefill) write = false;
-                else { write = true; ++layer; }
-                if (layer == c_.num_layers) { done = true; return std::nullopt; }
-                reset_range();
-            }
-            if (!remaining_) {
-                if (token_ == plan_.end) {
-                    token_ = begin();
-                    if (++head_ == c_.kv_heads) { head_ = 0; ++kv_; }
-                }
-                if (kv_ == 2) { exhausted_ = true; continue; }
-                const auto offset = token_ % c_.block_tokens;
-                const auto count = std::min(plan_.end - token_, c_.block_tokens - offset);
-                const auto physical = plan_.blocks[token_ / c_.block_tokens];
-                address_ = ((((physical * c_.num_layers + layer) * 2 + kv_) * c_.kv_heads + head_)
-                            * c_.block_tokens + offset) * c_.head_dim * c_.dtype_bytes;
-                remaining_ = count * c_.head_dim * c_.dtype_bytes;
-                token_ += count;
-            }
-            const U64 page = 2 * c_.kv_heads * c_.block_tokens * c_.head_dim * c_.dtype_bytes;
-            const auto bytes = std::min({remaining_, c_.transaction_bytes - address_ % c_.transaction_bytes,
-                                         page - address_ % page});
-            MemoryRequest result{0, address_, bytes, write};
-            address_ += bytes; remaining_ -= bytes;
-            return result;
-        }
-        return std::nullopt;
-    }
-};
-
-class TransactionDriver {
-    const Config& c_;
-    Backend& backend_;
-    Sink& sink_;
-    Stats& stats_;
-public:
-    TransactionDriver(const Config& c, Backend& backend, Sink& sink, Stats& stats)
-        : c_(c), backend_(backend), sink_(sink), stats_(stats) {}
-    void execute(const std::vector<StepPlan>& plans) {
-        std::vector<AccessCursor> cursors;
-        cursors.reserve(plans.size());
-        for (const auto& plan : plans) cursors.emplace_back(c_, plan);
-        struct InFlight { TransactionEvent event; std::size_t cursor; };
-        std::map<U64, InFlight> pending;
-        std::optional<InFlight> offered;
-        std::size_t round_robin = 0;
-        auto collect = [&] {
-            while (const auto id = backend_.poll_completion()) {
-                const auto found = pending.find(*id);
-                if (found == pending.end()) throw Error("protocol_error", "Unknown or duplicate completion id " + std::to_string(*id));
-                auto event = found->second.event;
-                --cursors[found->second.cursor].pending;
-                pending.erase(found);
-                event.action = "completed"; event.cycle = stats_.backend_cycles;
-                stats_.completed = plus(stats_.completed, 1);
-                auto& bytes = event.request.write ? stats_.write_bytes : stats_.read_bytes;
-                bytes = plus(bytes, event.request.bytes);
-                stats_.outstanding = pending.size();
-                sink_.transaction(event);
-            }
-        };
-        while (true) {
-            collect();
-            if (!offered) {
-                for (std::size_t i = 0; i < cursors.size(); ++i) {
-                    const auto index = (round_robin + i) % cursors.size();
-                    auto request = cursors[index].next();
-                    if (!request) continue;
-                    request->id = stats_.generated = plus(stats_.generated, 1);
-                    const auto& plan = plans[index];
-                    offered = InFlight{{"generated", stats_.backend_cycles, plan.step, cursors[index].layer,
-                                        plan.prefill, *request, std::string(plan.request_id)}, index};
-                    sink_.transaction(offered->event);
-                    break;
-                }
-            }
-            if (!offered && pending.empty() && std::all_of(cursors.begin(), cursors.end(),
-                                                           [](const auto& cursor) { return cursor.done; })) break;
-            if (stats_.backend_cycles >= c_.max_backend_cycles)
-                throw Error("timeout", "max_backend_cycles reached before completion");
-            const bool limit_wait = offered && pending.size() >= c_.max_outstanding;
-            const bool accepted = offered && !limit_wait && backend_.try_submit(offered->event.request);
-            if (offered && !accepted)
-                sink_.driver_wait(stats_.backend_cycles, limit_wait ? "outstanding_limit" : "backend_staging");
-            if (accepted) {
-                auto item = *offered;
-                item.event.action = "accepted"; item.event.cycle = stats_.backend_cycles;
-                ++cursors[item.cursor].pending;
-                pending.emplace(item.event.request.id, item);
-                stats_.accepted = plus(stats_.accepted, 1);
-                stats_.outstanding = pending.size();
-                stats_.peak_outstanding = std::max(stats_.peak_outstanding, stats_.outstanding);
-                sink_.transaction(item.event);
-                round_robin = (item.cursor + 1) % cursors.size();
-                offered.reset();
-                collect(); // Immediate completions are allowed by the backend contract.
-            }
-            backend_.tick();
-            ++stats_.backend_cycles;
-        }
-    }
-};
 }
 
 void run(const Config& c, Backend& backend, Sink& sink, Stats& stats) {
@@ -250,7 +125,7 @@ void run(const Config& c, Backend& backend, Sink& sink, Stats& stats) {
     std::size_t next_arrival = 0;
     PagedKVManager memory(c);
     TokenBudgetScheduler scheduler(c);
-    TransactionDriver driver(c, backend, sink, stats);
+    TransactionDriver driver(c.geometry(), c.driver_limits(), backend, sink, stats);
     const U64 token_bytes = 2 * c.num_layers * c.kv_heads * c.head_dim * c.dtype_bytes;
     U64 step = c.requests[arrivals.front()].arrival_step;
     auto event = [&](const std::string& kind, std::size_t owner, U64 begin = 0, U64 end = 0,
@@ -347,7 +222,7 @@ struct ExternalSession::Impl {
     bool closed{};
 
     Impl(const Config& c, Backend& b, Sink& s, Stats& st)
-        : config(c), stats(st), driver(c, b, s, st) {}
+        : config(c), stats(st), driver(c.geometry(), c.driver_limits(), b, s, st) {}
 };
 
 ExternalSession::ExternalSession(const Config& c, Backend& backend, Sink& sink, Stats& stats)
