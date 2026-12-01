@@ -68,10 +68,18 @@ def main():
     parser.add_argument("--live-executable")
     parser.add_argument("--protocol-log")
     parser.add_argument("--transaction-bytes", type=int, default=4096)
+    parser.add_argument("--max-backend-cycles", type=int, default=10_000_000)
+    parser.add_argument("--backend-delay-ms", type=int, default=0)
+    parser.add_argument("--response-timeout", type=float, default=30.0)
+    parser.add_argument("--serial-live", action="store_true",
+                        help="Step 05 reference ordering: wait for backend before model execution")
+    parser.add_argument("--prompt")
+    parser.add_argument("--max-tokens", type=int, default=6)
     args = parser.parse_args()
     if bool(args.live_executable) != bool(args.protocol_log):
         parser.error("--live-executable and --protocol-log must be used together")
-    requests = workload("single" if args.case == "transparency" else args.case)
+    requests = ([("prompt", args.prompt, args.max_tokens)] if args.prompt else
+                workload("single" if args.case == "transparency" else args.case))
     batch_tokens = 32 if args.case == "chunked" else 256
     log = Path(args.log)
     log.parent.mkdir(parents=True, exist_ok=True)
@@ -89,19 +97,25 @@ def main():
         with log.open("w") as stream:
             if args.live_executable:
                 transport = LiveTransport(args.live_executable, args.protocol_log,
-                                          transaction_bytes=args.transaction_bytes)
+                                          transaction_bytes=args.transaction_bytes,
+                                          max_backend_cycles=args.max_backend_cycles,
+                                          backend_delay_ms=args.backend_delay_ms,
+                                          response_timeout=args.response_timeout,
+                                          serial_reference=args.serial_live)
             SemanticObserver(engine, stream, args.model, args.vllm_revision, transport)
             observed = run(engine, requests)
             if args.case == "boundary":
                 # Submit only after the first request is fully released so the
                 # native allocator, not this program, decides whether to reuse.
                 observed = combine(observed, run(engine, [("reuse", "again " * 20, 2)]))
+        if transport:
+            transport.close()
+    except Exception:
+        if transport:
+            transport.abort()
+        raise
     finally:
-        try:
-            if transport:
-                transport.close()
-        finally:
-            engine.engine_core.shutdown()
+        engine.engine_core.shutdown()
     result = {"case": args.case, "requests": [row[0] for row in requests],
               "baseline": baseline, "observed": observed,
               "transparent": baseline is None or baseline == observed}

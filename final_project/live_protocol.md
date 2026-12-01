@@ -22,7 +22,14 @@ completed PLAN iteration. A failed operation marks the session terminally
 failed, rather than attempting rollback. `CLOSE` rejects active ownership.
 
 The Python observer sends PLAN immediately after `Scheduler.schedule()` and
-waits for `BACKEND_DONE` before `model_executor.execute_model()` begins. It
-sends RESULT after `Scheduler.update_from_output()` observes the native result,
-then waits for COMMITTED. This initial implementation is deliberately
-serialized; it makes no overlap claim and transfers no numerical tensors.
+then enters `model_executor.execute_model()` without receiving the pending
+`BACKEND_DONE`.  After native host-side model completion is observed, it waits
+for `BACKEND_DONE`, applies the native scheduler update, sends RESULT, and
+waits for COMMITTED.  The observer rejects another scheduler call while the
+previous iteration is uncommitted. This is a completion join, not a claim about
+hardware-level overlap; it transfers no numerical tensors.
+
+Python applies a bounded response deadline. stderr is written to a diagnostic
+sidecar file rather than an unread pipe. A normal close requires CLOSED and a
+zero subprocess exit status; failure cleanup terminates and reaps the child
+without converting the original error into a successful close.

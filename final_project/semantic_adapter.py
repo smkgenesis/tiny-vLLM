@@ -125,6 +125,8 @@ class SemanticObserver:
         def observed_schedule():
             if self.current is not None:
                 raise RuntimeError("SemanticObserver schedule before prior RESULT")
+            if self.transport:
+                self.transport.mark("SCHEDULER_ENTRY", self.iteration)
             output = schedule()
             self.current_before = self._scheduled_before(output)
             self.current = {"iteration": self.iteration, "requests": [
@@ -136,11 +138,15 @@ class SemanticObserver:
             event = {"type": "PLAN", **self.current}
             self.emit(event)
             if self.transport:
-                self.transport.plan(event)
+                self.transport.submit_plan(event)
+                if self.transport.serial_reference:
+                    self.transport.wait_backend_done(self.iteration)
             return output
 
         def observed_execute(output, *args, **kwargs):
             self.emit({"type": "MODEL_EXECUTE_BEGIN", "iteration": self.iteration})
+            if self.transport:
+                self.transport.mark("MODEL_EXECUTE_BEGIN", self.iteration)
             return execute(output, *args, **kwargs)
 
         def observed_free(request):
@@ -166,6 +172,10 @@ class SemanticObserver:
             # EngineCore calls this only after future.result(): host-side model
             # completion is observed without a new CUDA synchronization.
             self.emit({"type": "MODEL_EXECUTE_COMPLETE", "iteration": self.iteration})
+            if self.transport:
+                self.transport.mark("MODEL_EXECUTE_COMPLETE", self.iteration)
+                if not self.transport.serial_reference:
+                    self.transport.wait_backend_done(self.iteration)
             result = update(output, model_output)
             accepted = self._engine_outputs(result)
             planned = {row["request_id"]: row for row in self.current["requests"]}

@@ -6,12 +6,11 @@ standard-library validator. `semantic_adapter.py` wraps the already selected
 V1 scheduler/executor calls; it introduces no scheduler, allocator, or vLLM
 source patch.
 
-Step 05 optionally adds `live_transport.py`: one synchronous NDJSON subprocess
-connection to `tiny-vllm-live`. The actual sequence is SESSION/READY, then for
-each vLLM iteration PLAN/BACKEND_DONE followed by RESULT/COMMITTED, and finally
-CLOSE/CLOSED. PLAN is sent after native scheduling but before model execution;
-the initial implementation deliberately serializes the logical TraceBackend
-completion before GPU model execution. No tensor is transferred.
+Step 06 keeps that one NDJSON subprocess but turns the iteration into a
+completion join: SESSION/READY, then PLAN submission, native model execution,
+BACKEND_DONE reception, RESULT/COMMITTED, and finally CLOSE/CLOSED. The next
+native scheduling iteration is rejected until COMMITTED. No tensor is
+transferred, and submission ordering alone is not a hardware-overlap claim.
 
 Run GPU commands in the DGX host context, because the ordinary agent sandbox
 does not expose `/dev/nvidia*`.

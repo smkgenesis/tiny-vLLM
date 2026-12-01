@@ -1,9 +1,12 @@
 #include "tiny_vllm/core.hpp"
 
 #include <charconv>
+#include <chrono>
+#include <deque>
 #include <iostream>
 #include <memory>
 #include <string_view>
+#include <thread>
 #include <yaml-cpp/yaml.h>
 
 namespace {
@@ -24,6 +27,10 @@ void reply(const std::string& type, const std::string& extra = "") {
     std::cout << "}\n" << std::flush;
 }
 [[noreturn]] void protocol_error(const std::string& text) { throw Error("protocol_error", text); }
+U64 monotonic_ns() {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+}
 U64 scalar_number(const YAML::Node& value, const char* key) {
     if (!value || !value.IsScalar()) protocol_error(std::string("Missing integer field: ") + key);
     const auto text = value.Scalar();
@@ -61,6 +68,9 @@ Config session_config(const YAML::Node& message) {
     validate_geometry(c);
     return c;
 }
+U64 optional_number(const YAML::Node& node, const char* key, U64 fallback = 0) {
+    return node[key] ? number(node, key) : fallback;
+}
 std::vector<ExternalPlan> plans(const YAML::Node& message) {
     const auto iteration = number(message, "iteration");
     const auto rows = message["requests"];
@@ -86,11 +96,36 @@ struct ProtocolSink final : Sink {
     void event(const Event&) override {}
     void transaction(const TransactionEvent&) override {}
 };
+class DelayedTraceBackend final : public Backend {
+    TraceBackend trace_;
+    std::chrono::milliseconds delay_;
+    std::deque<std::pair<U64, std::chrono::steady_clock::time_point>> delayed_;
+public:
+    explicit DelayedTraceBackend(U64 delay_ms) : delay_(delay_ms) {}
+    bool try_submit(const MemoryRequest& request) override { return trace_.try_submit(request); }
+    void tick() override {
+        trace_.tick();
+        while (const auto id = trace_.poll_completion())
+            delayed_.emplace_back(*id, std::chrono::steady_clock::now() + delay_);
+        if (!delayed_.empty() && delay_.count() > 0) {
+            const auto now = std::chrono::steady_clock::now();
+            if (delayed_.front().second > now)
+                std::this_thread::sleep_until(delayed_.front().second);
+        }
+    }
+    std::optional<U64> poll_completion() override {
+        if (delayed_.empty() || delayed_.front().second > std::chrono::steady_clock::now())
+            return std::nullopt;
+        const auto id = delayed_.front().first;
+        delayed_.pop_front();
+        return id;
+    }
+};
 }
 
 int main() {
     std::unique_ptr<Config> config;
-    std::unique_ptr<TraceBackend> backend;
+    std::unique_ptr<Backend> backend;
     std::unique_ptr<ProtocolSink> sink;
     std::unique_ptr<Stats> stats;
     std::unique_ptr<ExternalSession> session;
@@ -104,7 +139,8 @@ int main() {
             if (type == "SESSION") {
                 if (session) protocol_error("Duplicate SESSION");
                 config = std::make_unique<Config>(session_config(message));
-                backend = std::make_unique<TraceBackend>();
+                const auto delay_ms = optional_number(message, "backend_delay_ms");
+                backend = std::make_unique<DelayedTraceBackend>(delay_ms);
                 sink = std::make_unique<ProtocolSink>();
                 stats = std::make_unique<Stats>();
                 session = std::make_unique<ExternalSession>(*config, *backend, *sink, *stats);
@@ -113,14 +149,21 @@ int main() {
                 if (!session) protocol_error("PLAN before SESSION");
                 iteration = number(message, "iteration");
                 const auto before = *stats;
+                const auto backend_start = monotonic_ns();
                 session->execute_iteration(iteration, plans(message));
+                const auto backend_complete = monotonic_ns();
                 have_iteration = true;
                 reply("BACKEND_DONE", "\"iteration\":" + std::to_string(iteration)
                       + ",\"read_bytes\":" + std::to_string(stats->read_bytes - before.read_bytes)
                       + ",\"write_bytes\":" + std::to_string(stats->write_bytes - before.write_bytes)
+                      + ",\"generated\":" + std::to_string(stats->generated - before.generated)
+                      + ",\"accepted\":" + std::to_string(stats->accepted - before.accepted)
+                      + ",\"completed\":" + std::to_string(stats->completed - before.completed)
                       + ",\"transactions\":" + std::to_string(stats->completed - before.completed)
                       + ",\"backend_cycles\":" + std::to_string(stats->backend_cycles - before.backend_cycles)
-                      + ",\"outstanding\":" + std::to_string(stats->outstanding));
+                      + ",\"outstanding\":" + std::to_string(stats->outstanding)
+                      + ",\"backend_start_ns\":" + std::to_string(backend_start)
+                      + ",\"backend_complete_ns\":" + std::to_string(backend_complete));
             } else if (type == "RESULT") {
                 if (!session || !have_iteration) protocol_error("RESULT before BACKEND_DONE");
                 const auto result_iteration = number(message, "iteration");
