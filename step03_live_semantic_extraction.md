@@ -76,6 +76,18 @@ metadata results.
 | G11 minimal implementation/dependencies | PASS |
 | G12 STEP 03 GitHub review submission | BLOCKED — authentication |
 
+## Git review state
+
+`model-in-the-loop` remains at the reference commit. The local Step 02 branch
+is `mitl/step-02` at `3059615bf33a2b9565258de2b005823a30ad2dee`; its prior
+commit is `b279d8a58eaab7f74213038d5703eed33684dfd6`. The local Step 03 branch
+is `mitl/step-03` at the commit recorded with this report. A push was attempted
+and failed with `could not read Username`; `gh auth status` reports that the
+configured `smkgenesis` token is invalid. Therefore neither branch has a PR
+URL yet, and no merge was attempted. Re-authentication is the only missing
+authority for the requested `mitl/step-02 → model-in-the-loop` and
+`mitl/step-03 → mitl/step-02` review submissions.
+
 ## Reproduction
 
 Use the host-context virtual environment, set `MODEL` to the local Qwen
