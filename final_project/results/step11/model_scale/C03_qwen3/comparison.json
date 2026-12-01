@@ -1,0 +1,135 @@
+{
+  "case": "C03_qwen3",
+  "semantic_source": "/home/smkgenesis/tiny-vLLM/final_project/results/step09/qwen_3b.ndjson",
+  "conditional_on_observed_lengths": true,
+  "matched_inputs": {
+    "requests": [
+      {
+        "id": "one-b2862a4a",
+        "arrival_step": 0,
+        "prompt_tokens": 3,
+        "output_tokens": 6
+      }
+    ],
+    "geometry": {
+      "num_layers": 36,
+      "kv_heads": 2,
+      "head_dim": 128,
+      "dtype_bytes": 2
+    },
+    "block_tokens": 16,
+    "token_budget": 256,
+    "baseline_pool_blocks": 1
+  },
+  "actual": {
+    "iterations": 6,
+    "scheduled": [
+      {
+        "step": 0,
+        "request_id": "one-b2862a4a",
+        "begin": 0,
+        "end": 3
+      },
+      {
+        "step": 1,
+        "request_id": "one-b2862a4a",
+        "begin": 3,
+        "end": 4
+      },
+      {
+        "step": 2,
+        "request_id": "one-b2862a4a",
+        "begin": 4,
+        "end": 5
+      },
+      {
+        "step": 3,
+        "request_id": "one-b2862a4a",
+        "begin": 5,
+        "end": 6
+      },
+      {
+        "step": 4,
+        "request_id": "one-b2862a4a",
+        "begin": 6,
+        "end": 7
+      },
+      {
+        "step": 5,
+        "request_id": "one-b2862a4a",
+        "begin": 7,
+        "end": 8
+      }
+    ],
+    "write_bytes": 294912,
+    "read_bytes": 1105920,
+    "token_bytes": 36864,
+    "observed_peak_allocated_bytes": 589824,
+    "observed_peak_valid_bytes": 294912,
+    "reservation_bytes": "UNAVAILABLE: native vLLM does not expose tiny-vLLM whole-request reservation",
+    "release_events": [
+      [
+        5,
+        "one-b2862a4a",
+        [
+          [
+            1
+          ]
+        ]
+      ]
+    ]
+  },
+  "baseline": {
+    "iterations": 6,
+    "scheduled": [
+      {
+        "step": 0,
+        "request_id": "one-b2862a4a",
+        "begin": 0,
+        "end": 3
+      },
+      {
+        "step": 1,
+        "request_id": "one-b2862a4a",
+        "begin": 3,
+        "end": 4
+      },
+      {
+        "step": 2,
+        "request_id": "one-b2862a4a",
+        "begin": 4,
+        "end": 5
+      },
+      {
+        "step": 3,
+        "request_id": "one-b2862a4a",
+        "begin": 5,
+        "end": 6
+      },
+      {
+        "step": 4,
+        "request_id": "one-b2862a4a",
+        "begin": 6,
+        "end": 7
+      },
+      {
+        "step": 5,
+        "request_id": "one-b2862a4a",
+        "begin": 7,
+        "end": 8
+      }
+    ],
+    "write_bytes": 294912,
+    "read_bytes": 1105920,
+    "peak_allocated_bytes": 589824,
+    "peak_reserved_bytes": 589824
+  },
+  "comparison": {
+    "exact_schedule_match": true,
+    "iteration_difference": 0,
+    "write_difference": 0,
+    "read_difference": 0,
+    "actual_schedule_entries": 6,
+    "baseline_schedule_entries": 6
+  }
+}

@@ -1,0 +1,25 @@
+model:
+  num_layers: 24
+  kv_heads: 2
+  head_dim: 64
+  dtype_bytes: 2
+scheduler:
+  max_tokens_per_step: 256
+  prefill_chunk_tokens: 256
+  max_active_requests: 2
+kv_cache:
+  block_tokens: 16
+  pool_blocks: 4
+driver:
+  transaction_bytes: 4096
+  max_outstanding: 1
+  max_backend_cycles: 10000000
+requests:
+  - id: "short-ab7748d1"
+    arrival_step: 0
+    prompt_tokens: 4
+    output_tokens: 2
+  - id: "long-b567c2ab"
+    arrival_step: 0
+    prompt_tokens: 29
+    output_tokens: 6

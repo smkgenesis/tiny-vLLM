@@ -1,0 +1,2 @@
+status,generated_transactions,accepted_transactions,completed_transactions,completed_read_bytes,completed_write_bytes,peak_allocated_bytes,peak_reserved_bytes,peak_valid_kv_bytes,final_allocated_bytes,final_reserved_bytes,final_valid_kv_bytes,final_outstanding,peak_outstanding,backend_cycles,serving_steps,admission_step,completion_step,computed_tokens,outputs,admitted_requests,completed_requests,final_active_requests,peak_active_requests
+ok,2816,2816,2816,1146880,294912,524288,524288,294912,0,0,0,0,1,2816,6,0,5,9,6,1,1,0,1

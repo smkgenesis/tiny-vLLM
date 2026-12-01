@@ -1,0 +1,452 @@
+{
+  "case": "C06_context64_generation32",
+  "semantic_source": "/home/smkgenesis/tiny-vLLM/final_project/results/step11/fresh/qwen05_context64.ndjson",
+  "conditional_on_observed_lengths": true,
+  "matched_inputs": {
+    "requests": [
+      {
+        "id": "prompt-9255d24c",
+        "arrival_step": 0,
+        "prompt_tokens": 64,
+        "output_tokens": 32
+      }
+    ],
+    "geometry": {
+      "num_layers": 24,
+      "kv_heads": 2,
+      "head_dim": 64,
+      "dtype_bytes": 2
+    },
+    "block_tokens": 16,
+    "token_budget": 256,
+    "baseline_pool_blocks": 6
+  },
+  "actual": {
+    "iterations": 32,
+    "scheduled": [
+      {
+        "step": 0,
+        "request_id": "prompt-9255d24c",
+        "begin": 0,
+        "end": 64
+      },
+      {
+        "step": 1,
+        "request_id": "prompt-9255d24c",
+        "begin": 64,
+        "end": 65
+      },
+      {
+        "step": 2,
+        "request_id": "prompt-9255d24c",
+        "begin": 65,
+        "end": 66
+      },
+      {
+        "step": 3,
+        "request_id": "prompt-9255d24c",
+        "begin": 66,
+        "end": 67
+      },
+      {
+        "step": 4,
+        "request_id": "prompt-9255d24c",
+        "begin": 67,
+        "end": 68
+      },
+      {
+        "step": 5,
+        "request_id": "prompt-9255d24c",
+        "begin": 68,
+        "end": 69
+      },
+      {
+        "step": 6,
+        "request_id": "prompt-9255d24c",
+        "begin": 69,
+        "end": 70
+      },
+      {
+        "step": 7,
+        "request_id": "prompt-9255d24c",
+        "begin": 70,
+        "end": 71
+      },
+      {
+        "step": 8,
+        "request_id": "prompt-9255d24c",
+        "begin": 71,
+        "end": 72
+      },
+      {
+        "step": 9,
+        "request_id": "prompt-9255d24c",
+        "begin": 72,
+        "end": 73
+      },
+      {
+        "step": 10,
+        "request_id": "prompt-9255d24c",
+        "begin": 73,
+        "end": 74
+      },
+      {
+        "step": 11,
+        "request_id": "prompt-9255d24c",
+        "begin": 74,
+        "end": 75
+      },
+      {
+        "step": 12,
+        "request_id": "prompt-9255d24c",
+        "begin": 75,
+        "end": 76
+      },
+      {
+        "step": 13,
+        "request_id": "prompt-9255d24c",
+        "begin": 76,
+        "end": 77
+      },
+      {
+        "step": 14,
+        "request_id": "prompt-9255d24c",
+        "begin": 77,
+        "end": 78
+      },
+      {
+        "step": 15,
+        "request_id": "prompt-9255d24c",
+        "begin": 78,
+        "end": 79
+      },
+      {
+        "step": 16,
+        "request_id": "prompt-9255d24c",
+        "begin": 79,
+        "end": 80
+      },
+      {
+        "step": 17,
+        "request_id": "prompt-9255d24c",
+        "begin": 80,
+        "end": 81
+      },
+      {
+        "step": 18,
+        "request_id": "prompt-9255d24c",
+        "begin": 81,
+        "end": 82
+      },
+      {
+        "step": 19,
+        "request_id": "prompt-9255d24c",
+        "begin": 82,
+        "end": 83
+      },
+      {
+        "step": 20,
+        "request_id": "prompt-9255d24c",
+        "begin": 83,
+        "end": 84
+      },
+      {
+        "step": 21,
+        "request_id": "prompt-9255d24c",
+        "begin": 84,
+        "end": 85
+      },
+      {
+        "step": 22,
+        "request_id": "prompt-9255d24c",
+        "begin": 85,
+        "end": 86
+      },
+      {
+        "step": 23,
+        "request_id": "prompt-9255d24c",
+        "begin": 86,
+        "end": 87
+      },
+      {
+        "step": 24,
+        "request_id": "prompt-9255d24c",
+        "begin": 87,
+        "end": 88
+      },
+      {
+        "step": 25,
+        "request_id": "prompt-9255d24c",
+        "begin": 88,
+        "end": 89
+      },
+      {
+        "step": 26,
+        "request_id": "prompt-9255d24c",
+        "begin": 89,
+        "end": 90
+      },
+      {
+        "step": 27,
+        "request_id": "prompt-9255d24c",
+        "begin": 90,
+        "end": 91
+      },
+      {
+        "step": 28,
+        "request_id": "prompt-9255d24c",
+        "begin": 91,
+        "end": 92
+      },
+      {
+        "step": 29,
+        "request_id": "prompt-9255d24c",
+        "begin": 92,
+        "end": 93
+      },
+      {
+        "step": 30,
+        "request_id": "prompt-9255d24c",
+        "begin": 93,
+        "end": 94
+      },
+      {
+        "step": 31,
+        "request_id": "prompt-9255d24c",
+        "begin": 94,
+        "end": 95
+      }
+    ],
+    "write_bytes": 1167360,
+    "read_bytes": 30474240,
+    "token_bytes": 12288,
+    "observed_peak_allocated_bytes": 1179648,
+    "observed_peak_valid_bytes": 1167360,
+    "reservation_bytes": "UNAVAILABLE: native vLLM does not expose tiny-vLLM whole-request reservation",
+    "release_events": [
+      [
+        31,
+        "prompt-9255d24c",
+        [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        ]
+      ]
+    ]
+  },
+  "baseline": {
+    "iterations": 32,
+    "scheduled": [
+      {
+        "step": 0,
+        "request_id": "prompt-9255d24c",
+        "begin": 0,
+        "end": 64
+      },
+      {
+        "step": 1,
+        "request_id": "prompt-9255d24c",
+        "begin": 64,
+        "end": 65
+      },
+      {
+        "step": 2,
+        "request_id": "prompt-9255d24c",
+        "begin": 65,
+        "end": 66
+      },
+      {
+        "step": 3,
+        "request_id": "prompt-9255d24c",
+        "begin": 66,
+        "end": 67
+      },
+      {
+        "step": 4,
+        "request_id": "prompt-9255d24c",
+        "begin": 67,
+        "end": 68
+      },
+      {
+        "step": 5,
+        "request_id": "prompt-9255d24c",
+        "begin": 68,
+        "end": 69
+      },
+      {
+        "step": 6,
+        "request_id": "prompt-9255d24c",
+        "begin": 69,
+        "end": 70
+      },
+      {
+        "step": 7,
+        "request_id": "prompt-9255d24c",
+        "begin": 70,
+        "end": 71
+      },
+      {
+        "step": 8,
+        "request_id": "prompt-9255d24c",
+        "begin": 71,
+        "end": 72
+      },
+      {
+        "step": 9,
+        "request_id": "prompt-9255d24c",
+        "begin": 72,
+        "end": 73
+      },
+      {
+        "step": 10,
+        "request_id": "prompt-9255d24c",
+        "begin": 73,
+        "end": 74
+      },
+      {
+        "step": 11,
+        "request_id": "prompt-9255d24c",
+        "begin": 74,
+        "end": 75
+      },
+      {
+        "step": 12,
+        "request_id": "prompt-9255d24c",
+        "begin": 75,
+        "end": 76
+      },
+      {
+        "step": 13,
+        "request_id": "prompt-9255d24c",
+        "begin": 76,
+        "end": 77
+      },
+      {
+        "step": 14,
+        "request_id": "prompt-9255d24c",
+        "begin": 77,
+        "end": 78
+      },
+      {
+        "step": 15,
+        "request_id": "prompt-9255d24c",
+        "begin": 78,
+        "end": 79
+      },
+      {
+        "step": 16,
+        "request_id": "prompt-9255d24c",
+        "begin": 79,
+        "end": 80
+      },
+      {
+        "step": 17,
+        "request_id": "prompt-9255d24c",
+        "begin": 80,
+        "end": 81
+      },
+      {
+        "step": 18,
+        "request_id": "prompt-9255d24c",
+        "begin": 81,
+        "end": 82
+      },
+      {
+        "step": 19,
+        "request_id": "prompt-9255d24c",
+        "begin": 82,
+        "end": 83
+      },
+      {
+        "step": 20,
+        "request_id": "prompt-9255d24c",
+        "begin": 83,
+        "end": 84
+      },
+      {
+        "step": 21,
+        "request_id": "prompt-9255d24c",
+        "begin": 84,
+        "end": 85
+      },
+      {
+        "step": 22,
+        "request_id": "prompt-9255d24c",
+        "begin": 85,
+        "end": 86
+      },
+      {
+        "step": 23,
+        "request_id": "prompt-9255d24c",
+        "begin": 86,
+        "end": 87
+      },
+      {
+        "step": 24,
+        "request_id": "prompt-9255d24c",
+        "begin": 87,
+        "end": 88
+      },
+      {
+        "step": 25,
+        "request_id": "prompt-9255d24c",
+        "begin": 88,
+        "end": 89
+      },
+      {
+        "step": 26,
+        "request_id": "prompt-9255d24c",
+        "begin": 89,
+        "end": 90
+      },
+      {
+        "step": 27,
+        "request_id": "prompt-9255d24c",
+        "begin": 90,
+        "end": 91
+      },
+      {
+        "step": 28,
+        "request_id": "prompt-9255d24c",
+        "begin": 91,
+        "end": 92
+      },
+      {
+        "step": 29,
+        "request_id": "prompt-9255d24c",
+        "begin": 92,
+        "end": 93
+      },
+      {
+        "step": 30,
+        "request_id": "prompt-9255d24c",
+        "begin": 93,
+        "end": 94
+      },
+      {
+        "step": 31,
+        "request_id": "prompt-9255d24c",
+        "begin": 94,
+        "end": 95
+      }
+    ],
+    "write_bytes": 1167360,
+    "read_bytes": 30474240,
+    "peak_allocated_bytes": 1179648,
+    "peak_reserved_bytes": 1179648
+  },
+  "comparison": {
+    "exact_schedule_match": true,
+    "iteration_difference": 0,
+    "write_difference": 0,
+    "read_difference": 0,
+    "actual_schedule_entries": 32,
+    "baseline_schedule_entries": 32
+  }
+}

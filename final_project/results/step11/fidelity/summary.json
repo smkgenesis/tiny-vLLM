@@ -1,0 +1,1097 @@
+[
+  {
+    "case": "B01_single",
+    "semantic_source": "/home/smkgenesis/tiny-vLLM/final_project/results/step08_5_final/single.ndjson",
+    "conditional_on_observed_lengths": true,
+    "matched_inputs": {
+      "requests": [
+        {
+          "id": "one-89d5ce50",
+          "arrival_step": 0,
+          "prompt_tokens": 3,
+          "output_tokens": 6
+        }
+      ],
+      "geometry": {
+        "num_layers": 24,
+        "kv_heads": 2,
+        "head_dim": 64,
+        "dtype_bytes": 2
+      },
+      "block_tokens": 16,
+      "token_budget": 256,
+      "baseline_pool_blocks": 1
+    },
+    "actual": {
+      "iterations": 6,
+      "scheduled": [
+        {
+          "step": 0,
+          "request_id": "one-89d5ce50",
+          "begin": 0,
+          "end": 3
+        },
+        {
+          "step": 1,
+          "request_id": "one-89d5ce50",
+          "begin": 3,
+          "end": 4
+        },
+        {
+          "step": 2,
+          "request_id": "one-89d5ce50",
+          "begin": 4,
+          "end": 5
+        },
+        {
+          "step": 3,
+          "request_id": "one-89d5ce50",
+          "begin": 5,
+          "end": 6
+        },
+        {
+          "step": 4,
+          "request_id": "one-89d5ce50",
+          "begin": 6,
+          "end": 7
+        },
+        {
+          "step": 5,
+          "request_id": "one-89d5ce50",
+          "begin": 7,
+          "end": 8
+        }
+      ],
+      "write_bytes": 98304,
+      "read_bytes": 368640,
+      "token_bytes": 12288,
+      "observed_peak_allocated_bytes": 196608,
+      "observed_peak_valid_bytes": 98304,
+      "reservation_bytes": "UNAVAILABLE: native vLLM does not expose tiny-vLLM whole-request reservation",
+      "release_events": [
+        [
+          5,
+          "one-89d5ce50",
+          [
+            [
+              1
+            ]
+          ]
+        ]
+      ]
+    },
+    "baseline": {
+      "iterations": 6,
+      "scheduled": [
+        {
+          "step": 0,
+          "request_id": "one-89d5ce50",
+          "begin": 0,
+          "end": 3
+        },
+        {
+          "step": 1,
+          "request_id": "one-89d5ce50",
+          "begin": 3,
+          "end": 4
+        },
+        {
+          "step": 2,
+          "request_id": "one-89d5ce50",
+          "begin": 4,
+          "end": 5
+        },
+        {
+          "step": 3,
+          "request_id": "one-89d5ce50",
+          "begin": 5,
+          "end": 6
+        },
+        {
+          "step": 4,
+          "request_id": "one-89d5ce50",
+          "begin": 6,
+          "end": 7
+        },
+        {
+          "step": 5,
+          "request_id": "one-89d5ce50",
+          "begin": 7,
+          "end": 8
+        }
+      ],
+      "write_bytes": 98304,
+      "read_bytes": 368640,
+      "peak_allocated_bytes": 196608,
+      "peak_reserved_bytes": 196608
+    },
+    "comparison": {
+      "exact_schedule_match": true,
+      "iteration_difference": 0,
+      "write_difference": 0,
+      "read_difference": 0,
+      "actual_schedule_entries": 6,
+      "baseline_schedule_entries": 6
+    }
+  },
+  {
+    "case": "B02_chunked",
+    "semantic_source": "/home/smkgenesis/tiny-vLLM/final_project/results/step09/qwen_0_5b_chunked.ndjson",
+    "conditional_on_observed_lengths": true,
+    "matched_inputs": {
+      "requests": [
+        {
+          "id": "chunk-bfc8d2bb",
+          "arrival_step": 0,
+          "prompt_tokens": 81,
+          "output_tokens": 3
+        }
+      ],
+      "geometry": {
+        "num_layers": 24,
+        "kv_heads": 2,
+        "head_dim": 64,
+        "dtype_bytes": 2
+      },
+      "block_tokens": 16,
+      "token_budget": 32,
+      "baseline_pool_blocks": 6
+    },
+    "actual": {
+      "iterations": 5,
+      "scheduled": [
+        {
+          "step": 0,
+          "request_id": "chunk-bfc8d2bb",
+          "begin": 0,
+          "end": 32
+        },
+        {
+          "step": 1,
+          "request_id": "chunk-bfc8d2bb",
+          "begin": 32,
+          "end": 64
+        },
+        {
+          "step": 2,
+          "request_id": "chunk-bfc8d2bb",
+          "begin": 64,
+          "end": 81
+        },
+        {
+          "step": 3,
+          "request_id": "chunk-bfc8d2bb",
+          "begin": 81,
+          "end": 82
+        },
+        {
+          "step": 4,
+          "request_id": "chunk-bfc8d2bb",
+          "begin": 82,
+          "end": 83
+        }
+      ],
+      "write_bytes": 1019904,
+      "read_bytes": 2027520,
+      "token_bytes": 12288,
+      "observed_peak_allocated_bytes": 1179648,
+      "observed_peak_valid_bytes": 1019904,
+      "reservation_bytes": "UNAVAILABLE: native vLLM does not expose tiny-vLLM whole-request reservation",
+      "release_events": [
+        [
+          4,
+          "chunk-bfc8d2bb",
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          ]
+        ]
+      ]
+    },
+    "baseline": {
+      "iterations": 5,
+      "scheduled": [
+        {
+          "step": 0,
+          "request_id": "chunk-bfc8d2bb",
+          "begin": 0,
+          "end": 32
+        },
+        {
+          "step": 1,
+          "request_id": "chunk-bfc8d2bb",
+          "begin": 32,
+          "end": 64
+        },
+        {
+          "step": 2,
+          "request_id": "chunk-bfc8d2bb",
+          "begin": 64,
+          "end": 81
+        },
+        {
+          "step": 3,
+          "request_id": "chunk-bfc8d2bb",
+          "begin": 81,
+          "end": 82
+        },
+        {
+          "step": 4,
+          "request_id": "chunk-bfc8d2bb",
+          "begin": 82,
+          "end": 83
+        }
+      ],
+      "write_bytes": 1019904,
+      "read_bytes": 2027520,
+      "peak_allocated_bytes": 1179648,
+      "peak_reserved_bytes": 1179648
+    },
+    "comparison": {
+      "exact_schedule_match": true,
+      "iteration_difference": 0,
+      "write_difference": 0,
+      "read_difference": 0,
+      "actual_schedule_entries": 5,
+      "baseline_schedule_entries": 5
+    }
+  },
+  {
+    "case": "B03_boundary",
+    "semantic_source": "/home/smkgenesis/tiny-vLLM/final_project/results/step09/qwen_0_5b_boundary.ndjson",
+    "conditional_on_observed_lengths": true,
+    "matched_inputs": {
+      "requests": [
+        {
+          "id": "boundary-8e037660",
+          "arrival_step": 0,
+          "prompt_tokens": 29,
+          "output_tokens": 4
+        },
+        {
+          "id": "reuse-8f58b0c0",
+          "arrival_step": 4,
+          "prompt_tokens": 21,
+          "output_tokens": 2
+        }
+      ],
+      "geometry": {
+        "num_layers": 24,
+        "kv_heads": 2,
+        "head_dim": 64,
+        "dtype_bytes": 2
+      },
+      "block_tokens": 16,
+      "token_budget": 256,
+      "baseline_pool_blocks": 4
+    },
+    "actual": {
+      "iterations": 6,
+      "scheduled": [
+        {
+          "step": 0,
+          "request_id": "boundary-8e037660",
+          "begin": 0,
+          "end": 29
+        },
+        {
+          "step": 1,
+          "request_id": "boundary-8e037660",
+          "begin": 29,
+          "end": 30
+        },
+        {
+          "step": 2,
+          "request_id": "boundary-8e037660",
+          "begin": 30,
+          "end": 31
+        },
+        {
+          "step": 3,
+          "request_id": "boundary-8e037660",
+          "begin": 31,
+          "end": 32
+        },
+        {
+          "step": 4,
+          "request_id": "reuse-8f58b0c0",
+          "begin": 0,
+          "end": 21
+        },
+        {
+          "step": 5,
+          "request_id": "reuse-8f58b0c0",
+          "begin": 21,
+          "end": 22
+        }
+      ],
+      "write_bytes": 663552,
+      "read_bytes": 1413120,
+      "token_bytes": 12288,
+      "observed_peak_allocated_bytes": 393216,
+      "observed_peak_valid_bytes": 393216,
+      "reservation_bytes": "UNAVAILABLE: native vLLM does not expose tiny-vLLM whole-request reservation",
+      "release_events": [
+        [
+          3,
+          "boundary-8e037660",
+          [
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        [
+          5,
+          "reuse-8f58b0c0",
+          [
+            [
+              3,
+              4
+            ]
+          ]
+        ]
+      ]
+    },
+    "baseline": {
+      "iterations": 6,
+      "scheduled": [
+        {
+          "step": 0,
+          "request_id": "boundary-8e037660",
+          "begin": 0,
+          "end": 29
+        },
+        {
+          "step": 1,
+          "request_id": "boundary-8e037660",
+          "begin": 29,
+          "end": 30
+        },
+        {
+          "step": 2,
+          "request_id": "boundary-8e037660",
+          "begin": 30,
+          "end": 31
+        },
+        {
+          "step": 3,
+          "request_id": "boundary-8e037660",
+          "begin": 31,
+          "end": 32
+        },
+        {
+          "step": 4,
+          "request_id": "reuse-8f58b0c0",
+          "begin": 0,
+          "end": 21
+        },
+        {
+          "step": 5,
+          "request_id": "reuse-8f58b0c0",
+          "begin": 21,
+          "end": 22
+        }
+      ],
+      "write_bytes": 663552,
+      "read_bytes": 1413120,
+      "peak_allocated_bytes": 393216,
+      "peak_reserved_bytes": 393216
+    },
+    "comparison": {
+      "exact_schedule_match": true,
+      "iteration_difference": 0,
+      "write_difference": 0,
+      "read_difference": 0,
+      "actual_schedule_entries": 6,
+      "baseline_schedule_entries": 6
+    }
+  },
+  {
+    "case": "B04_concurrent",
+    "semantic_source": "/home/smkgenesis/tiny-vLLM/final_project/results/step09/qwen_0_5b_multi.ndjson",
+    "conditional_on_observed_lengths": true,
+    "matched_inputs": {
+      "requests": [
+        {
+          "id": "short-ab7748d1",
+          "arrival_step": 0,
+          "prompt_tokens": 4,
+          "output_tokens": 2
+        },
+        {
+          "id": "long-b567c2ab",
+          "arrival_step": 0,
+          "prompt_tokens": 29,
+          "output_tokens": 6
+        }
+      ],
+      "geometry": {
+        "num_layers": 24,
+        "kv_heads": 2,
+        "head_dim": 64,
+        "dtype_bytes": 2
+      },
+      "block_tokens": 16,
+      "token_budget": 256,
+      "baseline_pool_blocks": 4
+    },
+    "actual": {
+      "iterations": 6,
+      "scheduled": [
+        {
+          "step": 0,
+          "request_id": "short-ab7748d1",
+          "begin": 0,
+          "end": 4
+        },
+        {
+          "step": 0,
+          "request_id": "long-b567c2ab",
+          "begin": 0,
+          "end": 29
+        },
+        {
+          "step": 1,
+          "request_id": "short-ab7748d1",
+          "begin": 4,
+          "end": 5
+        },
+        {
+          "step": 1,
+          "request_id": "long-b567c2ab",
+          "begin": 29,
+          "end": 30
+        },
+        {
+          "step": 2,
+          "request_id": "long-b567c2ab",
+          "begin": 30,
+          "end": 31
+        },
+        {
+          "step": 3,
+          "request_id": "long-b567c2ab",
+          "begin": 31,
+          "end": 32
+        },
+        {
+          "step": 4,
+          "request_id": "long-b567c2ab",
+          "begin": 32,
+          "end": 33
+        },
+        {
+          "step": 5,
+          "request_id": "long-b567c2ab",
+          "begin": 33,
+          "end": 34
+        }
+      ],
+      "write_bytes": 479232,
+      "read_bytes": 2027520,
+      "token_bytes": 12288,
+      "observed_peak_allocated_bytes": 589824,
+      "observed_peak_valid_bytes": 417792,
+      "reservation_bytes": "UNAVAILABLE: native vLLM does not expose tiny-vLLM whole-request reservation",
+      "release_events": [
+        [
+          1,
+          "short-ab7748d1",
+          [
+            [
+              1
+            ]
+          ]
+        ],
+        [
+          5,
+          "long-b567c2ab",
+          [
+            [
+              2,
+              3,
+              4
+            ]
+          ]
+        ]
+      ]
+    },
+    "baseline": {
+      "iterations": 6,
+      "scheduled": [
+        {
+          "step": 0,
+          "request_id": "short-ab7748d1",
+          "begin": 0,
+          "end": 4
+        },
+        {
+          "step": 0,
+          "request_id": "long-b567c2ab",
+          "begin": 0,
+          "end": 29
+        },
+        {
+          "step": 1,
+          "request_id": "short-ab7748d1",
+          "begin": 4,
+          "end": 5
+        },
+        {
+          "step": 1,
+          "request_id": "long-b567c2ab",
+          "begin": 29,
+          "end": 30
+        },
+        {
+          "step": 2,
+          "request_id": "long-b567c2ab",
+          "begin": 30,
+          "end": 31
+        },
+        {
+          "step": 3,
+          "request_id": "long-b567c2ab",
+          "begin": 31,
+          "end": 32
+        },
+        {
+          "step": 4,
+          "request_id": "long-b567c2ab",
+          "begin": 32,
+          "end": 33
+        },
+        {
+          "step": 5,
+          "request_id": "long-b567c2ab",
+          "begin": 33,
+          "end": 34
+        }
+      ],
+      "write_bytes": 479232,
+      "read_bytes": 2027520,
+      "peak_allocated_bytes": 589824,
+      "peak_reserved_bytes": 786432
+    },
+    "comparison": {
+      "exact_schedule_match": true,
+      "iteration_difference": 0,
+      "write_difference": 0,
+      "read_difference": 0,
+      "actual_schedule_entries": 8,
+      "baseline_schedule_entries": 8
+    }
+  },
+  {
+    "case": "B05_mixed_prompt",
+    "semantic_source": "/home/smkgenesis/tiny-vLLM/final_project/results/step09/qwen_0_5b_multi.ndjson",
+    "conditional_on_observed_lengths": true,
+    "matched_inputs": {
+      "requests": [
+        {
+          "id": "short-ab7748d1",
+          "arrival_step": 0,
+          "prompt_tokens": 4,
+          "output_tokens": 2
+        },
+        {
+          "id": "long-b567c2ab",
+          "arrival_step": 0,
+          "prompt_tokens": 29,
+          "output_tokens": 6
+        }
+      ],
+      "geometry": {
+        "num_layers": 24,
+        "kv_heads": 2,
+        "head_dim": 64,
+        "dtype_bytes": 2
+      },
+      "block_tokens": 16,
+      "token_budget": 256,
+      "baseline_pool_blocks": 4
+    },
+    "actual": {
+      "iterations": 6,
+      "scheduled": [
+        {
+          "step": 0,
+          "request_id": "short-ab7748d1",
+          "begin": 0,
+          "end": 4
+        },
+        {
+          "step": 0,
+          "request_id": "long-b567c2ab",
+          "begin": 0,
+          "end": 29
+        },
+        {
+          "step": 1,
+          "request_id": "short-ab7748d1",
+          "begin": 4,
+          "end": 5
+        },
+        {
+          "step": 1,
+          "request_id": "long-b567c2ab",
+          "begin": 29,
+          "end": 30
+        },
+        {
+          "step": 2,
+          "request_id": "long-b567c2ab",
+          "begin": 30,
+          "end": 31
+        },
+        {
+          "step": 3,
+          "request_id": "long-b567c2ab",
+          "begin": 31,
+          "end": 32
+        },
+        {
+          "step": 4,
+          "request_id": "long-b567c2ab",
+          "begin": 32,
+          "end": 33
+        },
+        {
+          "step": 5,
+          "request_id": "long-b567c2ab",
+          "begin": 33,
+          "end": 34
+        }
+      ],
+      "write_bytes": 479232,
+      "read_bytes": 2027520,
+      "token_bytes": 12288,
+      "observed_peak_allocated_bytes": 589824,
+      "observed_peak_valid_bytes": 417792,
+      "reservation_bytes": "UNAVAILABLE: native vLLM does not expose tiny-vLLM whole-request reservation",
+      "release_events": [
+        [
+          1,
+          "short-ab7748d1",
+          [
+            [
+              1
+            ]
+          ]
+        ],
+        [
+          5,
+          "long-b567c2ab",
+          [
+            [
+              2,
+              3,
+              4
+            ]
+          ]
+        ]
+      ]
+    },
+    "baseline": {
+      "iterations": 6,
+      "scheduled": [
+        {
+          "step": 0,
+          "request_id": "short-ab7748d1",
+          "begin": 0,
+          "end": 4
+        },
+        {
+          "step": 0,
+          "request_id": "long-b567c2ab",
+          "begin": 0,
+          "end": 29
+        },
+        {
+          "step": 1,
+          "request_id": "short-ab7748d1",
+          "begin": 4,
+          "end": 5
+        },
+        {
+          "step": 1,
+          "request_id": "long-b567c2ab",
+          "begin": 29,
+          "end": 30
+        },
+        {
+          "step": 2,
+          "request_id": "long-b567c2ab",
+          "begin": 30,
+          "end": 31
+        },
+        {
+          "step": 3,
+          "request_id": "long-b567c2ab",
+          "begin": 31,
+          "end": 32
+        },
+        {
+          "step": 4,
+          "request_id": "long-b567c2ab",
+          "begin": 32,
+          "end": 33
+        },
+        {
+          "step": 5,
+          "request_id": "long-b567c2ab",
+          "begin": 33,
+          "end": 34
+        }
+      ],
+      "write_bytes": 479232,
+      "read_bytes": 2027520,
+      "peak_allocated_bytes": 589824,
+      "peak_reserved_bytes": 786432
+    },
+    "comparison": {
+      "exact_schedule_match": true,
+      "iteration_difference": 0,
+      "write_difference": 0,
+      "read_difference": 0,
+      "actual_schedule_entries": 8,
+      "baseline_schedule_entries": 8
+    }
+  },
+  {
+    "case": "B06_mixed_length",
+    "semantic_source": "/home/smkgenesis/tiny-vLLM/final_project/results/step09/qwen_0_5b_multi.ndjson",
+    "conditional_on_observed_lengths": true,
+    "matched_inputs": {
+      "requests": [
+        {
+          "id": "short-ab7748d1",
+          "arrival_step": 0,
+          "prompt_tokens": 4,
+          "output_tokens": 2
+        },
+        {
+          "id": "long-b567c2ab",
+          "arrival_step": 0,
+          "prompt_tokens": 29,
+          "output_tokens": 6
+        }
+      ],
+      "geometry": {
+        "num_layers": 24,
+        "kv_heads": 2,
+        "head_dim": 64,
+        "dtype_bytes": 2
+      },
+      "block_tokens": 16,
+      "token_budget": 256,
+      "baseline_pool_blocks": 4
+    },
+    "actual": {
+      "iterations": 6,
+      "scheduled": [
+        {
+          "step": 0,
+          "request_id": "short-ab7748d1",
+          "begin": 0,
+          "end": 4
+        },
+        {
+          "step": 0,
+          "request_id": "long-b567c2ab",
+          "begin": 0,
+          "end": 29
+        },
+        {
+          "step": 1,
+          "request_id": "short-ab7748d1",
+          "begin": 4,
+          "end": 5
+        },
+        {
+          "step": 1,
+          "request_id": "long-b567c2ab",
+          "begin": 29,
+          "end": 30
+        },
+        {
+          "step": 2,
+          "request_id": "long-b567c2ab",
+          "begin": 30,
+          "end": 31
+        },
+        {
+          "step": 3,
+          "request_id": "long-b567c2ab",
+          "begin": 31,
+          "end": 32
+        },
+        {
+          "step": 4,
+          "request_id": "long-b567c2ab",
+          "begin": 32,
+          "end": 33
+        },
+        {
+          "step": 5,
+          "request_id": "long-b567c2ab",
+          "begin": 33,
+          "end": 34
+        }
+      ],
+      "write_bytes": 479232,
+      "read_bytes": 2027520,
+      "token_bytes": 12288,
+      "observed_peak_allocated_bytes": 589824,
+      "observed_peak_valid_bytes": 417792,
+      "reservation_bytes": "UNAVAILABLE: native vLLM does not expose tiny-vLLM whole-request reservation",
+      "release_events": [
+        [
+          1,
+          "short-ab7748d1",
+          [
+            [
+              1
+            ]
+          ]
+        ],
+        [
+          5,
+          "long-b567c2ab",
+          [
+            [
+              2,
+              3,
+              4
+            ]
+          ]
+        ]
+      ]
+    },
+    "baseline": {
+      "iterations": 6,
+      "scheduled": [
+        {
+          "step": 0,
+          "request_id": "short-ab7748d1",
+          "begin": 0,
+          "end": 4
+        },
+        {
+          "step": 0,
+          "request_id": "long-b567c2ab",
+          "begin": 0,
+          "end": 29
+        },
+        {
+          "step": 1,
+          "request_id": "short-ab7748d1",
+          "begin": 4,
+          "end": 5
+        },
+        {
+          "step": 1,
+          "request_id": "long-b567c2ab",
+          "begin": 29,
+          "end": 30
+        },
+        {
+          "step": 2,
+          "request_id": "long-b567c2ab",
+          "begin": 30,
+          "end": 31
+        },
+        {
+          "step": 3,
+          "request_id": "long-b567c2ab",
+          "begin": 31,
+          "end": 32
+        },
+        {
+          "step": 4,
+          "request_id": "long-b567c2ab",
+          "begin": 32,
+          "end": 33
+        },
+        {
+          "step": 5,
+          "request_id": "long-b567c2ab",
+          "begin": 33,
+          "end": 34
+        }
+      ],
+      "write_bytes": 479232,
+      "read_bytes": 2027520,
+      "peak_allocated_bytes": 589824,
+      "peak_reserved_bytes": 786432
+    },
+    "comparison": {
+      "exact_schedule_match": true,
+      "iteration_difference": 0,
+      "write_difference": 0,
+      "read_difference": 0,
+      "actual_schedule_entries": 8,
+      "baseline_schedule_entries": 8
+    }
+  },
+  {
+    "case": "B10_sequential_reuse",
+    "semantic_source": "/home/smkgenesis/tiny-vLLM/final_project/results/step09/qwen_0_5b_boundary.ndjson",
+    "conditional_on_observed_lengths": true,
+    "matched_inputs": {
+      "requests": [
+        {
+          "id": "boundary-8e037660",
+          "arrival_step": 0,
+          "prompt_tokens": 29,
+          "output_tokens": 4
+        },
+        {
+          "id": "reuse-8f58b0c0",
+          "arrival_step": 4,
+          "prompt_tokens": 21,
+          "output_tokens": 2
+        }
+      ],
+      "geometry": {
+        "num_layers": 24,
+        "kv_heads": 2,
+        "head_dim": 64,
+        "dtype_bytes": 2
+      },
+      "block_tokens": 16,
+      "token_budget": 256,
+      "baseline_pool_blocks": 4
+    },
+    "actual": {
+      "iterations": 6,
+      "scheduled": [
+        {
+          "step": 0,
+          "request_id": "boundary-8e037660",
+          "begin": 0,
+          "end": 29
+        },
+        {
+          "step": 1,
+          "request_id": "boundary-8e037660",
+          "begin": 29,
+          "end": 30
+        },
+        {
+          "step": 2,
+          "request_id": "boundary-8e037660",
+          "begin": 30,
+          "end": 31
+        },
+        {
+          "step": 3,
+          "request_id": "boundary-8e037660",
+          "begin": 31,
+          "end": 32
+        },
+        {
+          "step": 4,
+          "request_id": "reuse-8f58b0c0",
+          "begin": 0,
+          "end": 21
+        },
+        {
+          "step": 5,
+          "request_id": "reuse-8f58b0c0",
+          "begin": 21,
+          "end": 22
+        }
+      ],
+      "write_bytes": 663552,
+      "read_bytes": 1413120,
+      "token_bytes": 12288,
+      "observed_peak_allocated_bytes": 393216,
+      "observed_peak_valid_bytes": 393216,
+      "reservation_bytes": "UNAVAILABLE: native vLLM does not expose tiny-vLLM whole-request reservation",
+      "release_events": [
+        [
+          3,
+          "boundary-8e037660",
+          [
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        [
+          5,
+          "reuse-8f58b0c0",
+          [
+            [
+              3,
+              4
+            ]
+          ]
+        ]
+      ]
+    },
+    "baseline": {
+      "iterations": 6,
+      "scheduled": [
+        {
+          "step": 0,
+          "request_id": "boundary-8e037660",
+          "begin": 0,
+          "end": 29
+        },
+        {
+          "step": 1,
+          "request_id": "boundary-8e037660",
+          "begin": 29,
+          "end": 30
+        },
+        {
+          "step": 2,
+          "request_id": "boundary-8e037660",
+          "begin": 30,
+          "end": 31
+        },
+        {
+          "step": 3,
+          "request_id": "boundary-8e037660",
+          "begin": 31,
+          "end": 32
+        },
+        {
+          "step": 4,
+          "request_id": "reuse-8f58b0c0",
+          "begin": 0,
+          "end": 21
+        },
+        {
+          "step": 5,
+          "request_id": "reuse-8f58b0c0",
+          "begin": 21,
+          "end": 22
+        }
+      ],
+      "write_bytes": 663552,
+      "read_bytes": 1413120,
+      "peak_allocated_bytes": 393216,
+      "peak_reserved_bytes": 393216
+    },
+    "comparison": {
+      "exact_schedule_match": true,
+      "iteration_difference": 0,
+      "write_difference": 0,
+      "read_difference": 0,
+      "actual_schedule_entries": 6,
+      "baseline_schedule_entries": 6
+    }
+  }
+]

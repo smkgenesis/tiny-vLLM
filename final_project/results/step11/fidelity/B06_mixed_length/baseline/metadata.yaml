@@ -1,0 +1,11 @@
+status: ok
+error: ""
+backend: trace
+cycle_semantics: virtual trace cycles, not RTL cycles or LLM latency
+access_policy: prefill_store_decode_scan
+source_revision_at_configure: 96776f6d0d7763e10bf83fe7cec360192b00aa36
+source_dirty_at_configure: false
+compiler: 13.3.0
+host_elapsed_seconds: 0.0034659220000000002
+summary_semantics: complete workload
+upstream_comparison: not_run

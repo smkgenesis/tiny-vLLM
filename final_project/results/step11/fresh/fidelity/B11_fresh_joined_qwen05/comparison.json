@@ -1,0 +1,364 @@
+{
+  "case": "B11_fresh_joined_qwen05",
+  "semantic_source": "/home/smkgenesis/tiny-vLLM/final_project/results/step11/fresh/qwen05_joined_trace.ndjson",
+  "conditional_on_observed_lengths": true,
+  "matched_inputs": {
+    "requests": [
+      {
+        "id": "prompt-834cb277",
+        "arrival_step": 0,
+        "prompt_tokens": 8,
+        "output_tokens": 25
+      }
+    ],
+    "geometry": {
+      "num_layers": 24,
+      "kv_heads": 2,
+      "head_dim": 64,
+      "dtype_bytes": 2
+    },
+    "block_tokens": 16,
+    "token_budget": 256,
+    "baseline_pool_blocks": 2
+  },
+  "actual": {
+    "iterations": 25,
+    "scheduled": [
+      {
+        "step": 0,
+        "request_id": "prompt-834cb277",
+        "begin": 0,
+        "end": 8
+      },
+      {
+        "step": 1,
+        "request_id": "prompt-834cb277",
+        "begin": 8,
+        "end": 9
+      },
+      {
+        "step": 2,
+        "request_id": "prompt-834cb277",
+        "begin": 9,
+        "end": 10
+      },
+      {
+        "step": 3,
+        "request_id": "prompt-834cb277",
+        "begin": 10,
+        "end": 11
+      },
+      {
+        "step": 4,
+        "request_id": "prompt-834cb277",
+        "begin": 11,
+        "end": 12
+      },
+      {
+        "step": 5,
+        "request_id": "prompt-834cb277",
+        "begin": 12,
+        "end": 13
+      },
+      {
+        "step": 6,
+        "request_id": "prompt-834cb277",
+        "begin": 13,
+        "end": 14
+      },
+      {
+        "step": 7,
+        "request_id": "prompt-834cb277",
+        "begin": 14,
+        "end": 15
+      },
+      {
+        "step": 8,
+        "request_id": "prompt-834cb277",
+        "begin": 15,
+        "end": 16
+      },
+      {
+        "step": 9,
+        "request_id": "prompt-834cb277",
+        "begin": 16,
+        "end": 17
+      },
+      {
+        "step": 10,
+        "request_id": "prompt-834cb277",
+        "begin": 17,
+        "end": 18
+      },
+      {
+        "step": 11,
+        "request_id": "prompt-834cb277",
+        "begin": 18,
+        "end": 19
+      },
+      {
+        "step": 12,
+        "request_id": "prompt-834cb277",
+        "begin": 19,
+        "end": 20
+      },
+      {
+        "step": 13,
+        "request_id": "prompt-834cb277",
+        "begin": 20,
+        "end": 21
+      },
+      {
+        "step": 14,
+        "request_id": "prompt-834cb277",
+        "begin": 21,
+        "end": 22
+      },
+      {
+        "step": 15,
+        "request_id": "prompt-834cb277",
+        "begin": 22,
+        "end": 23
+      },
+      {
+        "step": 16,
+        "request_id": "prompt-834cb277",
+        "begin": 23,
+        "end": 24
+      },
+      {
+        "step": 17,
+        "request_id": "prompt-834cb277",
+        "begin": 24,
+        "end": 25
+      },
+      {
+        "step": 18,
+        "request_id": "prompt-834cb277",
+        "begin": 25,
+        "end": 26
+      },
+      {
+        "step": 19,
+        "request_id": "prompt-834cb277",
+        "begin": 26,
+        "end": 27
+      },
+      {
+        "step": 20,
+        "request_id": "prompt-834cb277",
+        "begin": 27,
+        "end": 28
+      },
+      {
+        "step": 21,
+        "request_id": "prompt-834cb277",
+        "begin": 28,
+        "end": 29
+      },
+      {
+        "step": 22,
+        "request_id": "prompt-834cb277",
+        "begin": 29,
+        "end": 30
+      },
+      {
+        "step": 23,
+        "request_id": "prompt-834cb277",
+        "begin": 30,
+        "end": 31
+      },
+      {
+        "step": 24,
+        "request_id": "prompt-834cb277",
+        "begin": 31,
+        "end": 32
+      }
+    ],
+    "write_bytes": 393216,
+    "read_bytes": 6045696,
+    "token_bytes": 12288,
+    "observed_peak_allocated_bytes": 393216,
+    "observed_peak_valid_bytes": 393216,
+    "reservation_bytes": "UNAVAILABLE: native vLLM does not expose tiny-vLLM whole-request reservation",
+    "release_events": [
+      [
+        24,
+        "prompt-834cb277",
+        [
+          [
+            1,
+            2
+          ]
+        ]
+      ]
+    ]
+  },
+  "baseline": {
+    "iterations": 25,
+    "scheduled": [
+      {
+        "step": 0,
+        "request_id": "prompt-834cb277",
+        "begin": 0,
+        "end": 8
+      },
+      {
+        "step": 1,
+        "request_id": "prompt-834cb277",
+        "begin": 8,
+        "end": 9
+      },
+      {
+        "step": 2,
+        "request_id": "prompt-834cb277",
+        "begin": 9,
+        "end": 10
+      },
+      {
+        "step": 3,
+        "request_id": "prompt-834cb277",
+        "begin": 10,
+        "end": 11
+      },
+      {
+        "step": 4,
+        "request_id": "prompt-834cb277",
+        "begin": 11,
+        "end": 12
+      },
+      {
+        "step": 5,
+        "request_id": "prompt-834cb277",
+        "begin": 12,
+        "end": 13
+      },
+      {
+        "step": 6,
+        "request_id": "prompt-834cb277",
+        "begin": 13,
+        "end": 14
+      },
+      {
+        "step": 7,
+        "request_id": "prompt-834cb277",
+        "begin": 14,
+        "end": 15
+      },
+      {
+        "step": 8,
+        "request_id": "prompt-834cb277",
+        "begin": 15,
+        "end": 16
+      },
+      {
+        "step": 9,
+        "request_id": "prompt-834cb277",
+        "begin": 16,
+        "end": 17
+      },
+      {
+        "step": 10,
+        "request_id": "prompt-834cb277",
+        "begin": 17,
+        "end": 18
+      },
+      {
+        "step": 11,
+        "request_id": "prompt-834cb277",
+        "begin": 18,
+        "end": 19
+      },
+      {
+        "step": 12,
+        "request_id": "prompt-834cb277",
+        "begin": 19,
+        "end": 20
+      },
+      {
+        "step": 13,
+        "request_id": "prompt-834cb277",
+        "begin": 20,
+        "end": 21
+      },
+      {
+        "step": 14,
+        "request_id": "prompt-834cb277",
+        "begin": 21,
+        "end": 22
+      },
+      {
+        "step": 15,
+        "request_id": "prompt-834cb277",
+        "begin": 22,
+        "end": 23
+      },
+      {
+        "step": 16,
+        "request_id": "prompt-834cb277",
+        "begin": 23,
+        "end": 24
+      },
+      {
+        "step": 17,
+        "request_id": "prompt-834cb277",
+        "begin": 24,
+        "end": 25
+      },
+      {
+        "step": 18,
+        "request_id": "prompt-834cb277",
+        "begin": 25,
+        "end": 26
+      },
+      {
+        "step": 19,
+        "request_id": "prompt-834cb277",
+        "begin": 26,
+        "end": 27
+      },
+      {
+        "step": 20,
+        "request_id": "prompt-834cb277",
+        "begin": 27,
+        "end": 28
+      },
+      {
+        "step": 21,
+        "request_id": "prompt-834cb277",
+        "begin": 28,
+        "end": 29
+      },
+      {
+        "step": 22,
+        "request_id": "prompt-834cb277",
+        "begin": 29,
+        "end": 30
+      },
+      {
+        "step": 23,
+        "request_id": "prompt-834cb277",
+        "begin": 30,
+        "end": 31
+      },
+      {
+        "step": 24,
+        "request_id": "prompt-834cb277",
+        "begin": 31,
+        "end": 32
+      }
+    ],
+    "write_bytes": 393216,
+    "read_bytes": 6045696,
+    "peak_allocated_bytes": 393216,
+    "peak_reserved_bytes": 393216
+  },
+  "comparison": {
+    "exact_schedule_match": true,
+    "iteration_difference": 0,
+    "write_difference": 0,
+    "read_difference": 0,
+    "actual_schedule_entries": 25,
+    "baseline_schedule_entries": 25
+  }
+}

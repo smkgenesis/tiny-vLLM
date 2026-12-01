@@ -1,0 +1,33 @@
+{
+  "steps": 12,
+  "token_ids": {
+    "first": [
+      425,
+      31924,
+      374,
+      264,
+      14762,
+      1483,
+      304,
+      821,
+      8692,
+      323,
+      5662,
+      6832
+    ],
+    "second": [
+      362,
+      3950,
+      374,
+      264,
+      914,
+      315
+    ]
+  },
+  "finish_reasons": {
+    "first": "length",
+    "second": "length"
+  },
+  "admit_second_after": 2,
+  "batch_tokens": 256
+}

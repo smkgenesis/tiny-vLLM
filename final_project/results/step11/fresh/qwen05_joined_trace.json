@@ -1,0 +1,84 @@
+{
+  "case": "transparency",
+  "requests": [
+    "prompt"
+  ],
+  "baseline": {
+    "token_ids": {
+      "prompt": [
+        362,
+        1376,
+        19083,
+        3553,
+        374,
+        264,
+        821,
+        5944,
+        429,
+        10533,
+        1376,
+        19083,
+        13530,
+        11,
+        10693,
+        369,
+        4937,
+        2615,
+        311,
+        821,
+        3118,
+        389,
+        6894,
+        13,
+        151643
+      ]
+    },
+    "finish_reasons": {
+      "prompt": "stop"
+    }
+  },
+  "observed": {
+    "token_ids": {
+      "prompt": [
+        362,
+        1376,
+        19083,
+        3553,
+        374,
+        264,
+        821,
+        5944,
+        429,
+        10533,
+        1376,
+        19083,
+        13530,
+        11,
+        10693,
+        369,
+        4937,
+        2615,
+        311,
+        821,
+        3118,
+        389,
+        6894,
+        13,
+        151643
+      ]
+    },
+    "finish_reasons": {
+      "prompt": "stop"
+    }
+  },
+  "output_transparency": "PASS",
+  "transparent": true,
+  "observed_run_ns": 191540649,
+  "native_run_ns": 587934243,
+  "transport": {
+    "pid": 133384,
+    "bytes_sent": 9022,
+    "bytes_received": 7230,
+    "backend": "trace"
+  }
+}

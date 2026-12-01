@@ -1,0 +1,294 @@
+{
+  "case": "B07_staggered",
+  "semantic_source": "/home/smkgenesis/tiny-vLLM/final_project/results/step11/fresh/qwen05_staggered.ndjson",
+  "conditional_on_observed_lengths": true,
+  "matched_inputs": {
+    "requests": [
+      {
+        "id": "first-abec00a8",
+        "arrival_step": 0,
+        "prompt_tokens": 5,
+        "output_tokens": 12
+      },
+      {
+        "id": "second-9a05fdbc",
+        "arrival_step": 2,
+        "prompt_tokens": 4,
+        "output_tokens": 6
+      }
+    ],
+    "geometry": {
+      "num_layers": 24,
+      "kv_heads": 2,
+      "head_dim": 64,
+      "dtype_bytes": 2
+    },
+    "block_tokens": 16,
+    "token_budget": 256,
+    "baseline_pool_blocks": 2
+  },
+  "actual": {
+    "iterations": 12,
+    "scheduled": [
+      {
+        "step": 0,
+        "request_id": "first-abec00a8",
+        "begin": 0,
+        "end": 5
+      },
+      {
+        "step": 1,
+        "request_id": "first-abec00a8",
+        "begin": 5,
+        "end": 6
+      },
+      {
+        "step": 2,
+        "request_id": "first-abec00a8",
+        "begin": 6,
+        "end": 7
+      },
+      {
+        "step": 2,
+        "request_id": "second-9a05fdbc",
+        "begin": 0,
+        "end": 4
+      },
+      {
+        "step": 3,
+        "request_id": "first-abec00a8",
+        "begin": 7,
+        "end": 8
+      },
+      {
+        "step": 3,
+        "request_id": "second-9a05fdbc",
+        "begin": 4,
+        "end": 5
+      },
+      {
+        "step": 4,
+        "request_id": "first-abec00a8",
+        "begin": 8,
+        "end": 9
+      },
+      {
+        "step": 4,
+        "request_id": "second-9a05fdbc",
+        "begin": 5,
+        "end": 6
+      },
+      {
+        "step": 5,
+        "request_id": "first-abec00a8",
+        "begin": 9,
+        "end": 10
+      },
+      {
+        "step": 5,
+        "request_id": "second-9a05fdbc",
+        "begin": 6,
+        "end": 7
+      },
+      {
+        "step": 6,
+        "request_id": "first-abec00a8",
+        "begin": 10,
+        "end": 11
+      },
+      {
+        "step": 6,
+        "request_id": "second-9a05fdbc",
+        "begin": 7,
+        "end": 8
+      },
+      {
+        "step": 7,
+        "request_id": "first-abec00a8",
+        "begin": 11,
+        "end": 12
+      },
+      {
+        "step": 7,
+        "request_id": "second-9a05fdbc",
+        "begin": 8,
+        "end": 9
+      },
+      {
+        "step": 8,
+        "request_id": "first-abec00a8",
+        "begin": 12,
+        "end": 13
+      },
+      {
+        "step": 9,
+        "request_id": "first-abec00a8",
+        "begin": 13,
+        "end": 14
+      },
+      {
+        "step": 10,
+        "request_id": "first-abec00a8",
+        "begin": 14,
+        "end": 15
+      },
+      {
+        "step": 11,
+        "request_id": "first-abec00a8",
+        "begin": 15,
+        "end": 16
+      }
+    ],
+    "write_bytes": 307200,
+    "read_bytes": 1916928,
+    "token_bytes": 12288,
+    "observed_peak_allocated_bytes": 393216,
+    "observed_peak_valid_bytes": 258048,
+    "reservation_bytes": "UNAVAILABLE: native vLLM does not expose tiny-vLLM whole-request reservation",
+    "release_events": [
+      [
+        7,
+        "second-9a05fdbc",
+        [
+          [
+            2
+          ]
+        ]
+      ],
+      [
+        11,
+        "first-abec00a8",
+        [
+          [
+            1
+          ]
+        ]
+      ]
+    ]
+  },
+  "baseline": {
+    "iterations": 12,
+    "scheduled": [
+      {
+        "step": 0,
+        "request_id": "first-abec00a8",
+        "begin": 0,
+        "end": 5
+      },
+      {
+        "step": 1,
+        "request_id": "first-abec00a8",
+        "begin": 5,
+        "end": 6
+      },
+      {
+        "step": 2,
+        "request_id": "first-abec00a8",
+        "begin": 6,
+        "end": 7
+      },
+      {
+        "step": 2,
+        "request_id": "second-9a05fdbc",
+        "begin": 0,
+        "end": 4
+      },
+      {
+        "step": 3,
+        "request_id": "first-abec00a8",
+        "begin": 7,
+        "end": 8
+      },
+      {
+        "step": 3,
+        "request_id": "second-9a05fdbc",
+        "begin": 4,
+        "end": 5
+      },
+      {
+        "step": 4,
+        "request_id": "first-abec00a8",
+        "begin": 8,
+        "end": 9
+      },
+      {
+        "step": 4,
+        "request_id": "second-9a05fdbc",
+        "begin": 5,
+        "end": 6
+      },
+      {
+        "step": 5,
+        "request_id": "first-abec00a8",
+        "begin": 9,
+        "end": 10
+      },
+      {
+        "step": 5,
+        "request_id": "second-9a05fdbc",
+        "begin": 6,
+        "end": 7
+      },
+      {
+        "step": 6,
+        "request_id": "first-abec00a8",
+        "begin": 10,
+        "end": 11
+      },
+      {
+        "step": 6,
+        "request_id": "second-9a05fdbc",
+        "begin": 7,
+        "end": 8
+      },
+      {
+        "step": 7,
+        "request_id": "first-abec00a8",
+        "begin": 11,
+        "end": 12
+      },
+      {
+        "step": 7,
+        "request_id": "second-9a05fdbc",
+        "begin": 8,
+        "end": 9
+      },
+      {
+        "step": 8,
+        "request_id": "first-abec00a8",
+        "begin": 12,
+        "end": 13
+      },
+      {
+        "step": 9,
+        "request_id": "first-abec00a8",
+        "begin": 13,
+        "end": 14
+      },
+      {
+        "step": 10,
+        "request_id": "first-abec00a8",
+        "begin": 14,
+        "end": 15
+      },
+      {
+        "step": 11,
+        "request_id": "first-abec00a8",
+        "begin": 15,
+        "end": 16
+      }
+    ],
+    "write_bytes": 307200,
+    "read_bytes": 1916928,
+    "peak_allocated_bytes": 393216,
+    "peak_reserved_bytes": 393216
+  },
+  "comparison": {
+    "exact_schedule_match": true,
+    "iteration_difference": 0,
+    "write_difference": 0,
+    "read_difference": 0,
+    "actual_schedule_entries": 18,
+    "baseline_schedule_entries": 18
+  }
+}
