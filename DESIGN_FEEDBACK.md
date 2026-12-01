@@ -28,7 +28,8 @@ those observed lengths.
 | Logical KV writes and decode reads | MAINTAIN | All compared cases had zero differences in the defined logical byte model; cross-model geometry produced the expected distinct workloads. | Continue to label these bytes as logical model quantities, not physical traffic. |
 | Prefill reads omitted from the workload model | REFINE | This is an intentional abstraction, not independently validated by Step 11. | State the omission prominently; evaluate only if a future study needs attention-read fidelity. |
 | Transaction interleaving and completion dependency | MAINTAIN | Existing joined Trace/RTL evidence and final 22-test regression retained the driver/backend contract. | Preserve the current completion barrier; avoid treating RTL cycles as GPU time. |
-| Numerical output transparency | MAINTAIN | The fresh native/observer and joined Trace Qwen run produced identical token IDs and finish reason. | Retain deterministic transparency checks for future changes. |
+| Numerical output transparency | MAINTAIN | Fresh native/joined Trace runs for Qwen 14B and 32B produced identical eight-token sequences and `length` finish reasons, in addition to the earlier Qwen evidence. | Retain deterministic transparency checks for future changes. |
+| Strong cursor/driver ordering constraints | REFINE | The final attribution sweep identifies phase-drain, one-offered-descriptor, and outstanding-limit effects on modeled R/W overlap and split-engine sensitivity. | Keep the conservative dependency model in this frozen study; future work should determine a minimum sufficient representation before treating the resulting parallelism as physical. |
 
 ## Boundaries and uncertainty
 
