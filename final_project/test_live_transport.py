@@ -14,7 +14,18 @@ class TransportTest(unittest.TestCase):
             transport = LiveTransport("/bin/true", pathlib.Path(temporary) / "protocol.ndjson")
             with self.assertRaisesRegex(RuntimeError, "terminated"):
                 transport.start({"type": "SESSION"})
-            transport.close()
+            with self.assertRaisesRegex(RuntimeError, "not healthy"):
+                transport.close()
+
+    def test_response_deadline_marks_transport_failed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            transport = LiveTransport(
+                [sys.executable, "-c", "import time; time.sleep(60)"],
+                pathlib.Path(temporary) / "protocol.ndjson", response_timeout=0.01)
+            with self.assertRaisesRegex(RuntimeError, "deadline"):
+                transport.start({"type": "SESSION"})
+            self.assertTrue(transport.failed)
+            transport.abort()
 
 
 if __name__ == "__main__":

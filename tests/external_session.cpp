@@ -86,6 +86,9 @@ int main() {
     session.execute_iteration(2, {plan(2, "B", 1, 0, 1, 0)});
     session.apply_result(2, {{"B", {0}}});
     session.close();
+    bool closed_rejects = false;
+    try { session.execute_iteration(3, {plan(3, "C", 1, 0, 1, 0)}); }
+    catch (const Error&) { closed_rejects = true; }
     bool reused_address = false;
     for (const auto& [first_id, first_address] : sink.completed_addresses)
         for (const auto& [second_id, second_address] : sink.completed_addresses)
@@ -95,7 +98,7 @@ int main() {
         stable_ids &= sink.completed_ids[index] == index + 1;
     if (after_first == 0 || stats.generated <= after_first || stats.generated != stats.completed
         || stats.completed_requests != 2 || stats.active_requests != 0 || stats.valid_kv_bytes != 0
-        || sink.completed_ids.size() != stats.completed || !stable_ids || !reused_address || !rejects_conflicting_owner()
+        || sink.completed_ids.size() != stats.completed || !stable_ids || !reused_address || !closed_rejects || !rejects_conflicting_owner()
         || !rejects_bad_progression() || !rejects_changed_prompt_boundary() || !rejects_timeout()) {
         std::cerr << "external persistent-session invariant failed\n";
         return 1;
