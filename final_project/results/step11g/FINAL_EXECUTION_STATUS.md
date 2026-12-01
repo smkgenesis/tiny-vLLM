@@ -20,6 +20,10 @@ it is not a claim that all targets have completed.
   safetensors loader, 128-token target context, and 8 generated tokens.  The
   initial auto-loader attempt is retained as a reproducible failure record;
   it saw only seven of eight shards and left final-layer weights unloaded.
+- Qwen 32B: fresh native BF16 preflight completed with the official
+  safetensors loader, 128-token target context, and 8 generated tokens.  At
+  0.80 GPU-memory utilization, the engine reported 33.34 GiB available for
+  KV cache and 136,560 KV-cache tokens.
 - Existing local-model evidence: Qwen 0.5/1.5/3/7B and Llama 1/3/8B.
 - Frozen RTL: Single versus dual-R/W, concurrency 1--16, outstanding 1--32,
   transaction size 64--4096, workload composition sweep.
@@ -41,19 +45,18 @@ weight-precision confounder and does not reduce any other experiment family.
 
 ## Acquisition/execution status
 
-The remaining large target is locally complete and has a retained actual
-preflight record.  It is not represented as an execution success because the
-first native attempt did not initialize usable KV-cache blocks with the
-selected 0.50 GPU-memory-utilization setting.
+Both large targets are locally complete and have retained actual preflight
+records.  The initial 32B configuration at 0.50 GPU-memory utilization is
+retained as a negative resource-setting record; the 0.80 rerun succeeded.
 
 | Target | Representation | Current status |
 | --- | --- | ---: |
 | Qwen2.5-14B-Instruct | official BF16 | native preflight PASS (`load_format=safetensors`) |
-| Qwen2.5-32B-Instruct | official BF16 | snapshot complete; first native preflight blocked by zero KV-cache blocks at 0.50 utilization |
+| Qwen2.5-32B-Instruct | official BF16 | native preflight PASS at 0.80 utilization (`load_format=safetensors`) |
 
-The 32B condition has a retained full log and is classified as a runner memory
-configuration limit, not as a checkpoint or semantic incompatibility.  It is
-not silently replaced by geometry-only analysis.
+The first 32B condition is retained as a runner memory-configuration limit,
+not as a checkpoint or semantic incompatibility.  It was not silently replaced
+by geometry-only analysis: the recorded 0.80 rerun executed the model.
 
 ## Final report checklist
 
