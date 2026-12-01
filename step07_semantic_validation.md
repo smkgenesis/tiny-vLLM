@@ -134,7 +134,7 @@ and 104 read bytes.
 | G11 multiple-request and chunked-prefill coverage | PASS |
 | G12 existing regressions preserved | PASS — Trace checks plus 21/21 RTL CTest |
 | G13 minimal implementation/dependencies | PASS |
-| G14 reproducible results on main | pending push |
+| G14 reproducible results on main | PASS |
 
 RTL readiness: **PASS** for user-local Verilator build, standalone RTL tests,
 and one live RTL E1 integration. FPGA readiness is not evaluated.
@@ -146,4 +146,4 @@ Sink logging, shared clock timestamps, and compile-time RTL live selection).
 Test delta is **+24/-0 lines**; validation/orchestration scripts are **159
 lines** and are separate from production. No serving feature, scheduler,
 allocator, or transaction generator was added. The exact main commit is
-recorded with the submission commit.
+`067b481f31bbd737f0db00cd819309f386482944`.
