@@ -7,6 +7,10 @@ without rewriting commits.  The original tiny-vLLM baseline remains
 `96776f6d0d7763e10bf83fe7cec360192b00aa36`; the predecessor reviewed Step 05
 commit is `f74905798658291bd4623e31b2345d6af675d3ee`.
 
+Step 06 implementation commits on `main` are
+`b720e9390eaba4bd614d7ce263cc0764ecc0cebd` (lifecycle hardening) and
+`999d6797f8fe9b635ce5ff45830c3a77706d54c8` (completion join and records).
+
 This step keeps one Python vLLM driver, one persistent `tiny-vllm-live`
 subprocess, the existing `ExternalSession`, `TransactionDriver`, and
 TraceBackend.  It adds no dependency, scheduler, allocator, tensor transfer,
@@ -127,7 +131,7 @@ independently; no RTL execution is claimed.
 | G11 runnable final Python entry point | PASS |
 | G12 existing available regressions | PASS |
 | G13 minimal implementation/dependencies | PASS |
-| G14 GitHub main submission | pending push |
+| G14 GitHub main submission | PASS |
 
 ## Source delta
 
