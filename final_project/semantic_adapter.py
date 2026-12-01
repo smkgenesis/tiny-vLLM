@@ -8,6 +8,40 @@ import time
 from pathlib import Path
 
 
+class ExecutionCoordinator:
+    """Small, vLLM-free owner of the joined transport phase.
+
+    The observer supplies authoritative native events; this class never
+    schedules work or interprets KV state.  It is deliberately testable with
+    fake native callbacks and a fake transport.
+    """
+    def __init__(self, transport):
+        self.transport = transport
+        self.phase = "READY"
+        self.iteration = None
+
+    def submit_plan(self, plan):
+        if self.phase != "READY":
+            raise RuntimeError("coordinator requires COMMITTED before PLAN")
+        self.transport.submit_plan(plan)
+        self.iteration = plan["iteration"]
+        self.phase = "PLAN_SENT"
+
+    def join_backend(self, iteration):
+        if self.phase != "PLAN_SENT" or self.iteration != iteration:
+            raise RuntimeError("coordinator backend completion iteration mismatch")
+        response = self.transport.wait_backend_done(iteration)
+        self.phase = "BACKEND_DONE"
+        return response
+
+    def commit_result(self, result):
+        if self.phase != "BACKEND_DONE" or self.iteration != result["iteration"]:
+            raise RuntimeError("coordinator RESULT before backend join")
+        response = self.transport.result(result)
+        self.phase, self.iteration = "READY", None
+        return response
+
+
 class SemanticObserver:
     schema_version = 1
 
@@ -20,6 +54,7 @@ class SemanticObserver:
         self.current = None
         self.block_owner = {}
         self.transport = transport
+        self.coordinator = ExecutionCoordinator(transport) if transport else None
         self._guard_configuration()
         self._emit_session(model_id, vllm_revision)
         self._wrap()
@@ -138,9 +173,9 @@ class SemanticObserver:
             event = {"type": "PLAN", **self.current}
             self.emit(event)
             if self.transport:
-                self.transport.submit_plan(event)
+                self.coordinator.submit_plan(event)
                 if self.transport.serial_reference:
-                    self.transport.wait_backend_done(self.iteration)
+                    self.coordinator.join_backend(self.iteration)
             return output
 
         def observed_execute(output, *args, **kwargs):
@@ -175,7 +210,7 @@ class SemanticObserver:
             if self.transport:
                 self.transport.mark("MODEL_EXECUTE_COMPLETE", self.iteration)
                 if not self.transport.serial_reference:
-                    self.transport.wait_backend_done(self.iteration)
+                    self.coordinator.join_backend(self.iteration)
             result = update(output, model_output)
             accepted = self._engine_outputs(result)
             planned = {row["request_id"]: row for row in self.current["requests"]}
@@ -203,7 +238,7 @@ class SemanticObserver:
                      "requests": rows, "released": self.current["released"]}
             self.emit(event)
             if self.transport:
-                self.transport.result(event)
+                self.coordinator.commit_result(event)
             self.iteration += 1
             self.current = None
             return result

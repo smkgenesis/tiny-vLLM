@@ -31,3 +31,17 @@ production cursor to derive expected answers.
 The external C++ maps are deliberately validation shadow state, not a second
 allocator. They may reject a contradictory authoritative observation but never
 choose a block or schedule work.
+
+## Ownership enforcement
+
+`AccessCursor` owns its progress state. Its layer, pending, read/write, and
+completion fields are private; only `next()`, `accepted()`, and `completed()`
+may transition them. `TransactionDriver` can observe `layer()` and `done()` but
+cannot rewrite cursor progress. This makes the table above an implementation
+constraint rather than documentation alone.
+
+`Stats` has deliberately shared, explicit writers: `TransactionDriver` writes
+transaction and backend-progress counters, while standalone/session lifecycle
+code writes request lifecycle counters. Backends own only their private
+simulation state; sinks receive immutable event snapshots. It would be
+incorrect to claim exclusive ownership of `Stats` by a single module.

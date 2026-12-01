@@ -51,7 +51,7 @@ add_cli(tiny-vllm-trace tiny-vllm-core)
 add_executable(tiny-vllm-live src/live_main.cpp)
 target_link_libraries(tiny-vllm-live PRIVATE tiny-vllm-core)
 target_compile_options(tiny-vllm-live PRIVATE -Wall -Wextra -Wpedantic)
-add_executable(tiny-vllm-external-session-smoke EXCLUDE_FROM_ALL tests/external_session.cpp)
+add_executable(tiny-vllm-external-session-smoke tests/external_session.cpp)
 target_link_libraries(tiny-vllm-external-session-smoke PRIVATE tiny-vllm-core)
 target_compile_options(tiny-vllm-external-session-smoke PRIVATE -Wall -Wextra -Wpedantic)
 
@@ -64,6 +64,7 @@ if(BUILD_TESTING)
     add_test(NAME external_cli COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/external_cli.py"
         "$<TARGET_FILE:tiny-vllm-trace>" "${CMAKE_CURRENT_SOURCE_DIR}/examples/basic.yaml"
         "${CMAKE_CURRENT_SOURCE_DIR}/examples/external_small.yaml")
+    add_test(NAME external_session_contract COMMAND "$<TARGET_FILE:tiny-vllm-external-session-smoke>")
 endif()
 
 if(TINY_VLLM_ENABLE_RTL)
