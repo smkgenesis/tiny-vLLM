@@ -40,7 +40,8 @@ def check_protocol_order(rows):
             failures.append(f"iteration {iteration} protocol order is {names}, expected {expected}")
     committed = {}
     for row in rows:
-        timestamp, event = row.get("monotonic_ns"), row.get("event", {})
+        timestamp = row.get("elapsed_ns", row.get("monotonic_ns"))
+        event = row.get("event", {})
         if event.get("type") == "COMMITTED":
             committed[event.get("iteration")] = timestamp
         if event.get("type") == "SCHEDULER_ENTRY" and event.get("iteration", 0) > 0:

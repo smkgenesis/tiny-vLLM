@@ -35,10 +35,12 @@ those observed lengths.
 
 The evidence does not validate physical GPU memory accesses, FPGA performance,
 prefix sharing, speculative decoding, preemption, multi-GPU serving, or
-concurrency above the configured two native sequences.  Agreement conditional
-on observed output lengths validates the serving mechanics and logical
-consequences; it does not make the standalone simulator a numerical-token or
-EOS predictor.
+independent standalone-policy fidelity above two concurrent requests.  Native
+serving observations reached sixteen active requests, but those observations
+do not establish standalone-policy fidelity at that concurrency.  Agreement
+conditional on observed output lengths validates the serving mechanics and
+logical consequences; it does not make the standalone simulator a
+numerical-token or EOS predictor.
 
 No proposed refinement is implemented here.  The objective is to preserve a
 clear experimental baseline for a future tiny-vLLM revision.

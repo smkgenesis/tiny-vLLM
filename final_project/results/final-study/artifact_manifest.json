@@ -1,15 +1,16 @@
 {
   "schema_version": 1,
   "purpose": "Checksums for compact raw and derived evidence supporting the final conclusions.",
+  "timestamp_basis": "Retained event timestamps are file-local elapsed nanoseconds; absolute monotonic origins are omitted.",
   "production_freeze_candidate": "47882e982b8b23b648b3bb9c8c43ced1f35d0293",
   "vllm_revision": "f0457fcf261115a926b1b7525cb9b965055908e2",
   "sha256": {
     "analysis_summary.json": "a9c417bfa3a333d2ee2126849ebb2360642349e73070c4929565e35f269876e5",
     "BOTTLENECK_ATTRIBUTION.md": "905ccf7a59e60916c24602bf520bcad1474c463f45a7005d698e42f2eb63a2f6",
-    "exp01_model_scaling/qwen14_joined_trace/semantic.ndjson": "df5bb1144f091b8140ca04ceeb5835eb3491bcce2844dc97eee76082272d737f",
-    "exp01_model_scaling/qwen14_joined_trace/protocol.ndjson": "5fa31ab6a7ed186fa4be7f4c4d719ffad14eab1964f417bddd8a9d5f7a36f1be",
-    "exp01_model_scaling/qwen32_joined_trace/semantic.ndjson": "a4efc75896bf70581440b6d6abfa96321cbe4fe5be1d9a21630b901baa45085d",
-    "exp01_model_scaling/qwen32_joined_trace/protocol.ndjson": "06923d77737d4bf97c0a1c01d3c77a1081c75184540fdc08194247d0413e33d0",
+    "exp01_model_scaling/qwen14_joined_trace/semantic.ndjson": "46a3ad10819d329b7212c5b5932f24d9d02f5520dc4bfd25fcde7110adb80d74",
+    "exp01_model_scaling/qwen14_joined_trace/protocol.ndjson": "353f9cd87f6543a22fc326335b42ec3727b1493ab03cd27c13ec2b42a451dc4a",
+    "exp01_model_scaling/qwen32_joined_trace/semantic.ndjson": "644c9cd8f9fb32a554ff6f908f0554ddb311b762a6607de90eaa5f178c9b568c",
+    "exp01_model_scaling/qwen32_joined_trace/protocol.ndjson": "1715f0c24fe1e833445513247c170637bd6a024aa9184b14235ecb02877413c8",
     "exp06_hardware_sensitivity/sweep/summary.json": "4a3952c3048c409d80fb75582f8b91d8ec4229e690787a54f61fb4c53d423455",
     "exp06_hardware_sensitivity/bottleneck_attribution/summary.json": "0f876087c06ba8fdd1d7722797144741c9cabd41eb153ec1a6794bcdd0462b74",
     "exp06_hardware_sensitivity/queue_attribution/summary.json": "741e5caceca9e597f357c1c3f8122fad8325e3027c6b71aa63195c72ceed98ed"

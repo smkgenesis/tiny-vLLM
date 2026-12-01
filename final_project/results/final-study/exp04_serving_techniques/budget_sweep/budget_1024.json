@@ -4,12 +4,12 @@
     {
       "request_id": "r0",
       "submit_after": 0,
-      "monotonic_ns": 23043296408852
+      "elapsed_ns": 0
     },
     {
       "request_id": "r1",
       "submit_after": 0,
-      "monotonic_ns": 23043296704424
+      "elapsed_ns": 295572
     }
   ],
   "token_ids": {

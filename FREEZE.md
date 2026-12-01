@@ -47,6 +47,6 @@ design-selection fidelity.  None is implemented in this freeze.
 
 ## Reproduction
 
-Use the commands in `final_study_frozen_system_characterization.md` and the
+Use the commands in [the research findings](docs/research-findings.md) and the
 per-experiment scripts under `final_project/`.  Do not treat model weights,
 environment-local absolute paths, or retained logs as portable binaries.

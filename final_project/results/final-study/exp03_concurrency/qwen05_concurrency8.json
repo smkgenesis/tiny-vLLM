@@ -4,42 +4,42 @@
     {
       "request_id": "r0",
       "submit_after": 0,
-      "monotonic_ns": 22903905361216
+      "elapsed_ns": 0
     },
     {
       "request_id": "r1",
       "submit_after": 0,
-      "monotonic_ns": 22903905661748
+      "elapsed_ns": 300532
     },
     {
       "request_id": "r2",
       "submit_after": 0,
-      "monotonic_ns": 22903905867766
+      "elapsed_ns": 506550
     },
     {
       "request_id": "r3",
       "submit_after": 0,
-      "monotonic_ns": 22903906066889
+      "elapsed_ns": 705673
     },
     {
       "request_id": "r4",
       "submit_after": 0,
-      "monotonic_ns": 22903906247227
+      "elapsed_ns": 886011
     },
     {
       "request_id": "r5",
       "submit_after": 0,
-      "monotonic_ns": 22903906414478
+      "elapsed_ns": 1053262
     },
     {
       "request_id": "r6",
       "submit_after": 0,
-      "monotonic_ns": 22903906569504
+      "elapsed_ns": 1208288
     },
     {
       "request_id": "r7",
       "submit_after": 0,
-      "monotonic_ns": 22903906720002
+      "elapsed_ns": 1358786
     }
   ],
   "token_ids": {

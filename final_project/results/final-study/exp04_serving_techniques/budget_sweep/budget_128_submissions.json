@@ -2,11 +2,11 @@
   {
     "request_id": "r0",
     "submit_after": 0,
-    "monotonic_ns": 22994802469308
+    "elapsed_ns": 0
   },
   {
     "request_id": "r1",
     "submit_after": 0,
-    "monotonic_ns": 22994802777697
+    "elapsed_ns": 308389
   }
 ]

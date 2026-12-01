@@ -26,6 +26,15 @@ You should not need to write an LLM scheduler and KV allocator to exercise a mem
 
 RTL timing changes submission and completion timing. Logical arrival steps and scheduling policy remain fixed; this is not a model of wall-clock arrivals or adaptive serving.
 
+## Live vLLM integration
+
+The optional Model-in-the-Loop path observes native vLLM V1 serving plans,
+sends each plan to one persistent C++ process, and joins numerical-model and
+logical-backend completion before lifecycle commit.  It supports the documented
+single-GPU decoder-only BF16 KV-cache domain; it does not transfer KV tensors
+or measure physical GPU DRAM traffic.  See the
+[integration guide](final_project/README.md) and [research findings](docs/research-findings.md).
+
 ## Quick start
 
 Use Ubuntu 24.04 or WSL2 Ubuntu. Install the [build dependencies](docs/installation.md) first. The preset uses an ASCII build path under `$HOME/.cache`.
@@ -108,6 +117,6 @@ performs fresh builds, tests, integration checks, and study reproduction.
 
 ## Documentation
 
-Read in this order: [overview and glossary](docs/overview.md) → [workload model](docs/workload-model.md) → [backend contract](docs/backend-interface.md) → [validation](docs/validation.md) → [research findings](docs/research-findings.md) → [design feedback](docs/design-feedback.md). The behavioral specification is in [CONTRACT.md](CONTRACT.md); the frozen study boundary is in [FREEZE.md](FREEZE.md).
+Read in this order: [overview and glossary](docs/overview.md) → [workload model](docs/workload-model.md) → [backend contract](docs/backend-interface.md) → [validation](docs/validation.md) → [research findings](docs/research-findings.md) → [design feedback](docs/design-feedback.md). The behavioral specification is in [CONTRACT.md](CONTRACT.md); the frozen study boundary is in [FREEZE.md](FREEZE.md); AI assistance is disclosed in [AI_USAGE.md](AI_USAGE.md).
 
 MIT licensed; see [LICENSE](LICENSE). Vendored AXI RTL retains its own [copyright and MIT notice](rtl/vendor/verilog-axi/COPYING).
