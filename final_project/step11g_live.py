@@ -24,6 +24,7 @@ from live_transport import LiveTransport
 def engine_for(args):
     options = EngineArgs(
         model=args.model, tokenizer=args.model, dtype="bfloat16",
+        load_format=args.load_format,
         max_model_len=args.max_model_len, max_num_seqs=args.max_num_seqs,
         max_num_batched_tokens=args.max_num_batched_tokens,
         gpu_memory_utilization=args.gpu_memory_utilization, enforce_eager=True,
@@ -42,6 +43,7 @@ def main():
     p.add_argument("--max-num-seqs", type=int, required=True)
     p.add_argument("--max-num-batched-tokens", type=int, required=True)
     p.add_argument("--gpu-memory-utilization", type=float, default=0.35)
+    p.add_argument("--load-format", choices=("auto", "safetensors"), default="auto")
     p.add_argument("--live-executable"); p.add_argument("--protocol-log")
     p.add_argument("--transaction-bytes", type=int, default=4096)
     p.add_argument("--max-outstanding", type=int, default=1)
