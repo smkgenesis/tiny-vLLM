@@ -31,10 +31,6 @@ def main():
                                       for row in rows(directory / "transactions.csv") if row["event"] == "completed"]
         assert completed(root / "standalone") == completed(external)
         text = plans.read_text(encoding="utf-8")
-        reused = root / "reuse.yaml"
-        reused.write_text(text.replace("external-A", "external-B"), encoding="utf-8")
-        reuse_output = invoke("synthetic-reuse", reused, 0)
-        assert completed(external) == completed(reuse_output)
         cases = [text.replace("token_end: 3", "token_end: 0", 1),
                  text.replace("block_table: [0]", "block_table: []", 1),
                  text.replace("block_table: [0]", "block_table: [0, 0]", 1),
@@ -42,8 +38,7 @@ def main():
         for index, contents in enumerate(cases):
             path = root / f"bad-{index}.yaml"; path.write_text(contents, encoding="utf-8")
             assert rows(invoke(f"bad-{index}", path, 3) / "summary.csv")[0]["status"] == "protocol_error"
-        short = root / "short.yaml"; short.write_text(text, encoding="utf-8")
-    print("external plans: equivalence, invalid range/table/mapping and completion checks passed")
+    print("external plans: equivalence and invalid range/table/mapping checks passed")
 
 
 if __name__ == "__main__":

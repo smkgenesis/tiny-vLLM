@@ -9,9 +9,20 @@ barrier. Standalone `run()` is unchanged in behaviour and still uses the same
 cursor and driver. No scheduler, KV allocator, JSON library, IPC layer, or
 third-party dependency was added.
 
-The narrow public interface is `ExternalPlan`, `load_external_plans()`, and
-`run_external()`. An external plan carries iteration, stable request ID,
-prompt boundary, token range, and sparse abstract block table. It does not
+The public external interface is `ExternalSession::execute_iteration()`,
+`ExternalPlan`, and `ExternalCompletion`. `ExternalSession` retains one
+`TransactionDriver`, backend reference, transaction ID sequence, cumulative
+`Stats`, computed-token frontier, active block ownership ledger, and finished
+request set. It accepts one serving iteration at a time and returns only after
+its transactions complete. `run_external()` remains a thin recorded-plan
+compatibility wrapper over that same session; it does not own a second engine.
+
+`ExternalCompletion` is the RESULT-side contract: a completed request supplies
+its exact released block table after that iteration's memory work completes.
+The session then drops the request's validation ownership and rejects any
+later work for its ID. It does not predict output lengths, allocate blocks, or
+infer request completion. An external plan carries iteration, stable request
+ID, prompt boundary, token range, and sparse abstract block table. It does not
 carry generated token IDs, future arrivals, output lengths, or a host array
 indexed by block ID.
 
@@ -27,7 +38,9 @@ stability. Its 13 synthetic checks and a fresh GPU E1 observation passed.
 ## Recorded-plan experiments
 
 `convert_recorded_plans.py` converts the committed Step 03 NDJSON PLAN records
-to the small YAML input; it uses only Python's standard library. The separate
+to the small YAML input; it uses only Python's standard library. Its geometry
+configuration no longer includes a fake standalone request: common geometry
+validation is separate from standalone workload validation. The separate
 `analytical_oracle.py` independently computes the specified logical bytes.
 
 | Record | Computed tokens | Write bytes | Decode read bytes | C++ result |
@@ -54,11 +67,14 @@ still passes with 4 steps, 18 transactions, 56 write bytes, and 104 read
 bytes.
 
 Sparse vLLM block IDs are consumed directly in address arithmetic and never
-used as host allocation indices. Within one external sequence active mappings
-must be prefix-stable. A synthetic reuse is represented by separate completed
-external sequences reusing the same abstract block ID; this preserves the same
-logical address without claiming a vLLM allocator observation. Actual E4
-reuse remains not observed.
+used as host allocation indices. Within one session active mappings must be
+prefix-stable and a block may have only one active request owner. The focused
+`tiny-vllm-external-session-smoke` test makes three separate
+`execute_iteration()` calls, completes A with an explicit `{A, [0]}` release,
+then schedules B using block 0 in the same session. It verifies cumulative
+monotonic transaction IDs, equal A/B abstract addresses for block 0, ownership
+conflict rejection, finished/progression rejection, and external-path backend
+timeout rejection. Actual E4 allocator reuse remains not observed.
 
 ## Gates
 
@@ -66,16 +82,16 @@ reuse remains not observed.
 | --- | --- |
 | G1 remaining observer/validator corrections | PASS |
 | G2 shared external execution machinery | PASS |
-| G3 persistent backend across iterations | PASS |
+| G3 persistent backend, counters and transaction IDs across iteration calls | PASS |
 | G4 E1 analytical totals | PASS |
 | G5 E2/E3 recorded plans | PASS |
-| G6 block boundary and synthetic address reuse | PARTIAL — actual allocator reuse not observed |
+| G6 block boundary and same-session synthetic release/reuse | PASS — actual vLLM allocator reuse remains unobserved |
 | G7 standalone equivalence | PASS |
 | G8 available trace regression | PASS |
-| G9 invalid input/completion failure | PASS (plus prior backend timeout test) |
+| G9 invalid input, ownership/progression and external completion timeout failure | PASS |
 | G10 no duplicate scheduler/allocator/generator | PASS |
 | G11 minimal dependencies | PASS |
-| G12 GitHub submission | pending push/PR |
+| G12 GitHub submission | pending correction commit/push |
 
 Catch2 and Verilator remain BLOCKED by the previously recorded missing user-local
 dependencies/administrator package access. No RTL result is claimed.

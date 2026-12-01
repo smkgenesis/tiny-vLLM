@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <deque>
+#include <memory>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -38,10 +39,19 @@ struct ExternalPlan {
     std::vector<U64> block_table;
 };
 
+// Authoritative RESULT-side lifecycle information.  A completion releases the
+// listed abstract block identities only after that iteration's backend work
+// has completed.
+struct ExternalCompletion {
+    std::string request_id;
+    std::vector<U64> released_blocks;
+};
+
 Config load_config(const std::string& path);
 std::vector<ExternalPlan> load_external_plans(const std::string& path);
 std::string resolved_yaml(const Config& config);
 void validate(const Config& config);
+void validate_geometry(const Config& config);
 
 // A one-entry backend with completion on the next virtual cycle.
 class TraceBackend final : public Backend {
@@ -90,5 +100,26 @@ public:
 // Statistics remain available on failure; only a normal return means all
 // requests completed and their resources were released.
 void run(const Config&, Backend&, Sink&, Stats&);
+
+// Small persistent state for externally scheduled work.  It validates only
+// externally observed progression and ownership; it does not schedule or
+// allocate blocks.  Each execute_iteration call is a completion barrier.
+class ExternalSession {
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+public:
+    ExternalSession(const Config&, Backend&, Sink&, Stats&);
+    ~ExternalSession();
+    ExternalSession(ExternalSession&&) noexcept;
+    ExternalSession& operator=(ExternalSession&&) noexcept;
+    ExternalSession(const ExternalSession&) = delete;
+    ExternalSession& operator=(const ExternalSession&) = delete;
+    void execute_iteration(U64 iteration, const std::vector<ExternalPlan>&,
+                           const std::vector<ExternalCompletion>& = {});
+};
+
+// Recorded-plan compatibility wrapper over ExternalSession.  It deliberately
+// supplies no completion records because legacy STEP 04 plan files contain
+// PLAN records only.
 void run_external(const Config&, const std::vector<ExternalPlan>&, Backend&, Sink&, Stats&);
 }

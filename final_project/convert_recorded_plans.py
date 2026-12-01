@@ -51,11 +51,6 @@ driver:
   transaction_bytes: {args.transaction_bytes}
   max_outstanding: 1
   max_backend_cycles: 10000000
-requests:
-  - id: geometry-only
-    arrival_step: 0
-    prompt_tokens: 1
-    output_tokens: 1
 """
     Path(args.config).write_text(geometry)
 

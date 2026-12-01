@@ -330,64 +330,124 @@ void run(const Config& c, Backend& backend, Sink& sink, Stats& stats) {
         throw Error("protocol_error", "Final request/transaction/resource accounting mismatch");
 }
 
-void run_external(const Config& c, const std::vector<ExternalPlan>& external,
-                  Backend& backend, Sink& sink, Stats& stats) {
-    validate(c); // Reuse existing geometry/driver validation; requests are ignored below.
-    if (external.empty()) throw Error("config_error", "external plans must not be empty");
-    stats = {};
-    TransactionDriver driver(c, backend, sink, stats);
+struct ExternalSession::Impl {
+    const Config& config;
+    Backend& backend;
+    Sink& sink;
+    Stats& stats;
+    TransactionDriver driver;
     std::map<std::string, U64> computed;
     std::map<std::string, std::vector<U64>> mappings;
+    std::map<U64, std::string> owners;
+    std::set<std::string> finished;
+    U64 next_iteration{};
+
+    Impl(const Config& c, Backend& b, Sink& s, Stats& st)
+        : config(c), backend(b), sink(s), stats(st), driver(c, b, s, st) {}
+};
+
+ExternalSession::ExternalSession(const Config& c, Backend& backend, Sink& sink, Stats& stats)
+    : impl_(std::make_unique<Impl>(c, backend, sink, stats)) {
+    validate_geometry(c);
+    stats = {};
+}
+ExternalSession::~ExternalSession() = default;
+ExternalSession::ExternalSession(ExternalSession&&) noexcept = default;
+ExternalSession& ExternalSession::operator=(ExternalSession&&) noexcept = default;
+
+void ExternalSession::execute_iteration(U64 iteration, const std::vector<ExternalPlan>& external,
+                                        const std::vector<ExternalCompletion>& completions) {
+    auto& state = *impl_;
+    if (external.empty()) throw Error("protocol_error", "External iteration must contain work");
+    if (iteration != state.next_iteration) throw Error("protocol_error", "External iteration ids must be contiguous");
+    std::set<std::string> scheduled;
+    std::vector<StepPlan> plans;
+    const U64 token_bytes = times(times(times(2, state.config.num_layers), state.config.kv_heads),
+                                  times(state.config.head_dim, state.config.dtype_bytes));
+    for (const auto& source : external) {
+        if (source.iteration != iteration || source.request_id.empty() || !source.prompt_tokens
+            || source.token_end <= source.token_begin)
+            throw Error("protocol_error", "Invalid external token range");
+        if (!scheduled.insert(source.request_id).second)
+            throw Error("protocol_error", "Duplicate request in external iteration");
+        if (state.finished.contains(source.request_id))
+            throw Error("protocol_error", "External work scheduled for finished request");
+        if (source.token_begin != state.computed[source.request_id])
+            throw Error("protocol_error", "Non-contiguous external token range");
+        if (source.token_begin < source.prompt_tokens && source.token_end > source.prompt_tokens)
+            throw Error("protocol_error", "Mixed prompt/decode range is unsupported");
+        const bool prefill = source.token_end <= source.prompt_tokens;
+        if (!prefill && source.token_end - source.token_begin != 1)
+            throw Error("protocol_error", "Multi-token decode is unsupported");
+        const auto required = ceil_div(source.token_end, state.config.block_tokens);
+        if (source.block_table.size() < required)
+            throw Error("protocol_error", "External block table is insufficient");
+        const std::set<U64> unique(source.block_table.begin(), source.block_table.end());
+        if (unique.size() != source.block_table.size())
+            throw Error("protocol_error", "Duplicate external block id");
+        auto& prior = state.mappings[source.request_id];
+        if (!prior.empty() && (source.block_table.size() < prior.size()
+                               || !std::equal(prior.begin(), prior.end(), source.block_table.begin())))
+            throw Error("protocol_error", "External block mapping changed");
+        for (const auto block : source.block_table) {
+            const auto owner = state.owners.find(block);
+            if (owner != state.owners.end() && owner->second != source.request_id)
+                throw Error("protocol_error", "External block has conflicting active owner");
+            auto extent = times(plus(block, 1), state.config.num_layers);
+            extent = times(extent, 2); extent = times(extent, state.config.kv_heads);
+            extent = times(extent, state.config.block_tokens); extent = times(extent, state.config.head_dim);
+            (void)times(extent, state.config.dtype_bytes);
+        }
+        const bool newly_active = prior.empty();
+        for (const auto block : source.block_table) state.owners.emplace(block, source.request_id);
+        prior = source.block_table;
+        if (newly_active) {
+            state.stats.admitted_requests = plus(state.stats.admitted_requests, 1);
+            state.stats.active_requests = plus(state.stats.active_requests, 1);
+            state.stats.peak_active_requests = std::max(state.stats.peak_active_requests, state.stats.active_requests);
+        }
+        plans.push_back({0, source.request_id, iteration, source.token_begin, source.token_end,
+                         source.token_end, prefill, source.block_table});
+    }
+    state.driver.execute(plans);
+    state.stats.serving_steps = plus(state.stats.serving_steps, 1);
+    for (const auto& plan : plans) {
+        const auto count = plan.end - plan.begin;
+        state.computed[std::string(plan.request_id)] = plan.end;
+        state.stats.computed_tokens = plus(state.stats.computed_tokens, count);
+        state.stats.valid_kv_bytes = plus(state.stats.valid_kv_bytes, times(count, token_bytes));
+    }
+    std::set<std::string> completed;
+    for (const auto& completion : completions) {
+        if (completion.request_id.empty() || !completed.insert(completion.request_id).second
+            || state.finished.contains(completion.request_id) || !scheduled.contains(completion.request_id))
+            throw Error("protocol_error", "Invalid external completion record");
+        const auto mapped = state.mappings.find(completion.request_id);
+        if (mapped == state.mappings.end() || completion.released_blocks != mapped->second)
+            throw Error("protocol_error", "External completion release does not match active mapping");
+        for (const auto block : completion.released_blocks) state.owners.erase(block);
+        state.stats.valid_kv_bytes -= times(state.computed[completion.request_id], token_bytes);
+        state.stats.completed_requests = plus(state.stats.completed_requests, 1);
+        --state.stats.active_requests;
+        state.finished.insert(completion.request_id);
+        state.mappings.erase(mapped);
+    }
+    ++state.next_iteration;
+    if (state.stats.generated != state.stats.accepted || state.stats.accepted != state.stats.completed || state.stats.outstanding)
+        throw Error("protocol_error", "External transaction accounting mismatch");
+}
+
+void run_external(const Config& c, const std::vector<ExternalPlan>& external,
+                  Backend& backend, Sink& sink, Stats& stats) {
+    if (external.empty()) throw Error("config_error", "external plans must not be empty");
+    ExternalSession session(c, backend, sink, stats);
     std::size_t offset = 0;
-    U64 previous_iteration{};
-    bool first_iteration = true;
     while (offset < external.size()) {
         const U64 iteration = external[offset].iteration;
-        if ((!first_iteration && iteration != plus(previous_iteration, 1)) || (first_iteration && iteration != 0))
-            throw Error("protocol_error", "External iteration ids must start at zero and be contiguous");
-        first_iteration = false;
-        previous_iteration = iteration;
-        std::vector<StepPlan> plans;
-        while (offset < external.size() && external[offset].iteration == iteration) {
-            const auto& source = external[offset++];
-            if (source.request_id.empty() || !source.prompt_tokens || source.token_end <= source.token_begin)
-                throw Error("protocol_error", "Invalid external token range");
-            if (source.token_begin != computed[source.request_id])
-                throw Error("protocol_error", "Non-contiguous external token range");
-            if (source.token_begin < source.prompt_tokens && source.token_end > source.prompt_tokens)
-                throw Error("protocol_error", "Mixed prompt/decode range is unsupported");
-            const bool prefill = source.token_end <= source.prompt_tokens;
-            if (!prefill && source.token_end - source.token_begin != 1)
-                throw Error("protocol_error", "Multi-token decode is unsupported");
-            const auto required = ceil_div(source.token_end, c.block_tokens);
-            if (source.block_table.size() < required)
-                throw Error("protocol_error", "External block table is insufficient");
-            std::set<U64> unique(source.block_table.begin(), source.block_table.end());
-            if (unique.size() != source.block_table.size())
-                throw Error("protocol_error", "Duplicate external block id");
-            auto& prior = mappings[source.request_id];
-            if (!prior.empty() && (source.block_table.size() < prior.size()
-                                   || !std::equal(prior.begin(), prior.end(), source.block_table.begin())))
-                throw Error("protocol_error", "External block mapping changed");
-            for (const auto block : source.block_table) {
-                auto extent = times(plus(block, 1), c.num_layers);
-                extent = times(extent, 2); extent = times(extent, c.kv_heads);
-                extent = times(extent, c.block_tokens); extent = times(extent, c.head_dim);
-                (void)times(extent, c.dtype_bytes);
-            }
-            prior = source.block_table;
-            plans.push_back({0, source.request_id, iteration, source.token_begin, source.token_end,
-                             source.token_end, prefill, source.block_table});
-            computed[source.request_id] = source.token_end;
-        }
-        driver.execute(plans);
-        stats.serving_steps = plus(stats.serving_steps, 1);
-        stats.computed_tokens = plus(stats.computed_tokens,
-            std::accumulate(plans.begin(), plans.end(), U64{}, [](U64 n, const auto& plan) {
-                return n + plan.end - plan.begin;
-            }));
+        std::vector<ExternalPlan> plans;
+        while (offset < external.size() && external[offset].iteration == iteration)
+            plans.push_back(external[offset++]);
+        session.execute_iteration(iteration, plans);
     }
-    if (stats.generated != stats.accepted || stats.accepted != stats.completed || stats.outstanding)
-        throw Error("protocol_error", "External transaction accounting mismatch");
 }
 }

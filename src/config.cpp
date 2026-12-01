@@ -51,7 +51,7 @@ U64 multiply(U64 a, U64 b) {
 U64 ceil_div(U64 a, U64 b) { return a / b + (a % b != 0); }
 }
 
-void validate(const Config& c) {
+void validate_geometry(const Config& c) {
     for (const auto value : {c.num_layers, c.kv_heads, c.head_dim, c.dtype_bytes,
              c.max_tokens_per_step, c.prefill_chunk_tokens, c.max_active_requests,
              c.block_tokens, c.pool_blocks, c.transaction_bytes, c.max_outstanding,
@@ -64,6 +64,10 @@ void validate(const Config& c) {
                                multiply(c.head_dim, c.dtype_bytes));
     const U64 bundle_bytes = multiply(token_bytes, c.block_tokens);
     multiply(bundle_bytes, c.pool_blocks);
+}
+
+void validate(const Config& c) {
+    validate_geometry(c);
     if (c.requests.empty()) invalid("requests must not be empty");
     std::set<std::string> ids;
     U64 total_tokens = 0, total_outputs = 0, latest_arrival = 0;
@@ -80,6 +84,8 @@ void validate(const Config& c) {
     // Conservative bound: after the latest arrival, every nonempty step
     // computes at least one token. Also validate aggregate summary counters.
     add(latest_arrival, total_tokens - 1);
+    const U64 token_bytes = multiply(multiply(multiply(2, c.num_layers), c.kv_heads),
+                                     multiply(c.head_dim, c.dtype_bytes));
     multiply(total_tokens, token_bytes);
 }
 
@@ -96,7 +102,8 @@ Config load_config(const std::string& path) {
         keys(kv, {"block_tokens", "pool_blocks"}, "kv_cache");
         keys(driver, {"transaction_bytes", "max_outstanding", "max_backend_cycles"}, "driver");
         const auto requests = root["requests"];
-        if (!requests.IsSequence() || requests.size() == 0) invalid("requests must be a nonempty sequence");
+        if (requests && (!requests.IsSequence() || requests.size() == 0))
+            invalid("requests must be a nonempty sequence when present");
         Config c;
         c.num_layers = number(model, "num_layers");
         c.kv_heads = number(model, "kv_heads");
@@ -116,7 +123,9 @@ Config load_config(const std::string& path) {
             c.requests.push_back({request["id"].Scalar(), number(request, "arrival_step"),
                                   number(request, "prompt_tokens"), number(request, "output_tokens")});
         }
-        validate(c);
+        // External execution has no predetermined request list.  Standalone
+        // run() performs its stricter workload validation at execution time.
+        validate_geometry(c);
         return c;
     } catch (const YAML::Exception& error) {
         invalid(error.what());
