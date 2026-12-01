@@ -42,7 +42,7 @@ def revision():
 
 
 def evidence_revision(session):
-    # Step 08 did not embed the tiny-vLLM source SHA in its session record.
+    # The retained fixture does not embed the tiny-vLLM source SHA.
     # Keep that absence visible; vLLM's separately pinned revision is useful
     # provenance but is not a substitute for the project source revision.
     return {"tiny_vllm": "NOT_RECORDED", "vllm": session.get("vllm_revision")}
@@ -61,9 +61,9 @@ def protocol_boundaries(protocol):
 
 
 def evidence_contracts(results, selected):
-    semantic_path = results / "focused_single.ndjson"
-    protocol_path = results / "focused_single_protocol.ndjson"
-    transactions_path = results / "focused_single_transactions.ndjson"
+    semantic_path = results / "semantic.ndjson"
+    protocol_path = results / "protocol.ndjson"
+    transactions_path = results / "transactions.ndjson"
     semantic, protocol, transactions = load(semantic_path), load(protocol_path), load(transactions_path)
     session = next(row for row in semantic if row.get("type") == "SESSION")
     plans = [row for row in semantic if row.get("type") == "PLAN"]
@@ -85,7 +85,7 @@ def evidence_contracts(results, selected):
                 errors.append(f"missing BACKEND_DONE for iteration {plan['iteration']}")
             elif expected_plan_bytes(session, plan) != (observed.get("write_bytes"), observed.get("read_bytes")):
                 errors.append(f"per-iteration byte mismatch {plan['iteration']}")
-        checksum_file = results / "transaction_log_sha256.txt"
+        checksum_file = results / "transactions.sha256"
         if not checksum_file.exists():
             errors.append("required transaction checksum manifest is missing")
         else:
@@ -108,11 +108,11 @@ def evidence_contracts(results, selected):
                 errors.append("nonzero outstanding work at barrier")
         rows.append(record("C05", "PASS" if not errors else "FAIL", "retained evidence", len(plans), protocol_path, "; ".join(errors), current, produced))
     if "C06" in selected:
-        path, summary = results / "focused_single.json", json.loads((results / "focused_single.json").read_text())
+        path, summary = results / "transparency.json", json.loads((results / "transparency.json").read_text())
         status, detail = check_transparency(summary)
         rows.append(record("C06", status, "retained GPU evidence", 1, path, detail, current, produced))
     if "C07" in selected:
-        path = results / "rtl_timeout_protocol.ndjson"; errors = check_failure_propagation(load(path))
+        path = results / "timeout_protocol.ndjson"; errors = check_failure_propagation(load(path))
         rows.append(record("C07", "PASS" if not errors else "FAIL", "retained RTL evidence", 1, path, "; ".join(errors), current, produced))
     return rows
 
@@ -131,9 +131,9 @@ def transaction_mutation(semantic_path, transactions, mutate):
 
 
 def negative_cases(results):
-    semantic_path = results / "focused_single.ndjson"; protocol_path = results / "focused_single_protocol.ndjson"
+    semantic_path = results / "semantic.ndjson"; protocol_path = results / "protocol.ndjson"
     semantic, protocol = load(semantic_path), load(protocol_path)
-    transactions, timeout, multi = load(results / "focused_single_transactions.ndjson"), load(results / "rtl_timeout_protocol.ndjson"), load(results / "focused_multi.ndjson")
+    transactions, timeout, multi = load(results / "transactions.ndjson"), load(results / "timeout_protocol.ndjson"), load(results / "multi_request.ndjson")
     cases = []
     def semantic_case(name, mutate, checker):
         changed = copy.deepcopy(semantic); mutate(changed); errors = checker(changed)
@@ -162,7 +162,7 @@ def negative_cases(results):
     errors = check_protocol_order(changed); cases.append({"name": "next_plan_before_committed", "validator": "check_protocol_order", "pass": not check_protocol_order(protocol) and bool(errors), "observed": "; ".join(errors)})
     changed = copy.deepcopy(timeout); changed.append({"event": {"type": "SCHEDULER_ENTRY", "iteration": 1}}); errors = check_failure_propagation(changed)
     cases.append({"name": "continued_execution_after_error", "validator": "check_failure_propagation", "pass": not check_failure_propagation(timeout) and bool(errors), "observed": "; ".join(errors)})
-    summary = json.loads((results / "focused_single.json").read_text())
+    summary = json.loads((results / "transparency.json").read_text())
     normal_status, _ = check_transparency(summary)
     altered = copy.deepcopy(summary); altered["observed"]["token_ids"]["one"][0] += 1
     different_status, _ = check_transparency(altered)
@@ -208,7 +208,7 @@ def main():
     parser.add_argument("--runtime", action="store_true")
     parser.add_argument("--contract", choices=[f"C0{i}" for i in range(1, 8)])
     parser.add_argument("--build-dir", type=Path)
-    parser.add_argument("--results-dir", type=Path, default=ROOT / "final_project" / "results" / "step08")
+    parser.add_argument("--results-dir", type=Path, default=ROOT / "verification" / "evidence")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     evidence = args.evidence or args.all or not args.runtime

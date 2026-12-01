@@ -79,7 +79,7 @@ contract.
   token IDs and finish reasons match native execution.
 - **Failure/non-guarantee:** absent baselines are `NOT_TESTED`, never PASS;
   this is not a general numerical-equivalence claim.
-- **Owner/evidence:** vLLM is authoritative; Step 08 focused transparency
+- **Owner/evidence:** vLLM is authoritative; the retained focused transparency
   record is evidence.
 
 ## C07 — failure propagation

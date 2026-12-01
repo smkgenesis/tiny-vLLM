@@ -135,7 +135,7 @@ class LiveTransport:
         self.phase = "BACKEND_DONE"
         return response
 
-    def plan(self, plan):  # Step 05 serial reference path.
+    def plan(self, plan):  # Serial reference path.
         self.submit_plan(plan)
         return self.wait_backend_done(plan["iteration"])
 

@@ -1,5 +1,0 @@
-fifo_depth: 2
-service_cycles: 3
-initial_request_pause_cycles: 0
-architecture: dual-rw
-trace_waveform: 0

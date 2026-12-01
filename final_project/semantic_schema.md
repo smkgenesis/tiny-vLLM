@@ -1,4 +1,4 @@
-# Step 03 metadata schema
+# Semantic metadata schema
 
 The NDJSON stream starts with one `SESSION` record. It records schema version,
 logical model identity and checkpoint revision, pinned vLLM revision, attention

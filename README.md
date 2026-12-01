@@ -101,10 +101,13 @@ When does serving concurrency expose read/write overlap to independent RTL engin
 | Paged KV allocation, dependencies, and release | Full vLLM behavior, prefix caching, or preemption |
 | Memory requests, backpressure, and actual completion | Real DRAM timing, area, power, or numeric KV values |
 
-The full build has **27 automated tests** covering the core, reference RTL, generic template, and external AXI integration. The default preset has 23; AXI is optional. [`tools/reproduce.py`](docs/validation.md#reproduce-everything) performs fresh builds, tests, integration checks, and study reproduction.
+The retained final RTL build configuration runs **22 CTest cases** covering the
+core, reference RTL, external-session, and CLI contracts. Optional targets
+depend on the locally available toolchain. [`tools/reproduce.py`](docs/validation.md#reproduce-everything)
+performs fresh builds, tests, integration checks, and study reproduction.
 
 ## Documentation
 
-Read in this order: [overview and glossary](docs/overview.md) → [workload model](docs/workload-model.md) → [bring your own RTL](docs/bring-your-own-rtl.md) → [backend contract](docs/backend-interface.md) → [validation](docs/validation.md) → [case study](docs/case-study.md).
+Read in this order: [overview and glossary](docs/overview.md) → [workload model](docs/workload-model.md) → [backend contract](docs/backend-interface.md) → [validation](docs/validation.md) → [research findings](docs/research-findings.md) → [design feedback](docs/design-feedback.md). The behavioral specification is in [CONTRACT.md](CONTRACT.md); the frozen study boundary is in [FREEZE.md](FREEZE.md).
 
 MIT licensed; see [LICENSE](LICENSE). Vendored AXI RTL retains its own [copyright and MIT notice](rtl/vendor/verilog-axi/COPYING).

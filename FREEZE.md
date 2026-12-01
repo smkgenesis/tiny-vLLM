@@ -39,7 +39,7 @@ reads are intentionally excluded.
 No claim is made about physical GPU DRAM fidelity, calibrated hardware timing,
 or the minimum sufficient transaction dependency model.  The stronger ordering
 in the workload cursor/driver can affect modeled memory-level parallelism; see
-`final_project/results/step11g/BOTTLENECK_ATTRIBUTION.md`.
+`final_project/results/final-study/BOTTLENECK_ATTRIBUTION.md`.
 
 Future work may investigate alternative dependency representations, native
 resource-policy equivalence, physical memory validation, and hardware
@@ -47,6 +47,6 @@ design-selection fidelity.  None is implemented in this freeze.
 
 ## Reproduction
 
-Use the commands in `step11g_frozen_system_characterization.md` and the
+Use the commands in `final_study_frozen_system_characterization.md` and the
 per-experiment scripts under `final_project/`.  Do not treat model weights,
 environment-local absolute paths, or retained logs as portable binaries.

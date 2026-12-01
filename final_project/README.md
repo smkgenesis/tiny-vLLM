@@ -1,25 +1,19 @@
-# Model-in-the-Loop prototype
+# Model-in-the-Loop
 
-`native_step_control.py` is the Step 02 reproducible manual, synchronous
-vLLM driver. Step 03 adds a runtime-only observer, a small runner, and a
-standard-library validator. `semantic_adapter.py` wraps the already selected
-V1 scheduler/executor calls; it introduces no scheduler, allocator, or vLLM
-source patch.
+`semantic_adapter.py` observes the selected in-process vLLM V1 runtime; it
+does not implement another scheduler or allocator. `live_transport.py` keeps
+one NDJSON C++ subprocess. A joined iteration is
+`SESSION/READY → PLAN → native model execution → BACKEND_DONE → RESULT/COMMITTED`.
+The next native scheduling iteration cannot begin before `COMMITTED`.
 
-Step 06 keeps that one NDJSON subprocess but turns the iteration into a
-completion join: SESSION/READY, then PLAN submission, native model execution,
-BACKEND_DONE reception, RESULT/COMMITTED, and finally CLOSE/CLOSED. The next
-native scheduling iteration is rejected until COMMITTED. No tensor is
-transferred, and submission ordering alone is not a hardware-overlap claim.
+`run_model_in_the_loop.py` is the runnable entry point. It accepts the Trace
+or existing RTL backend while preserving the same PLAN/RESULT protocol and
+`ExternalSession`. No tensor is transferred; this is serving-level completion
+coupling, not physical GPU-memory replacement.
 
-Run GPU commands in the DGX host context, because the ordinary agent sandbox
-does not expose `/dev/nvidia*`.
+Validate a semantic record with:
 
-Run the validator with `python3 final_project/validate_semantics.py <log>` and
-its synthetic checks with `cd final_project && python3 -m unittest -v
-test_semantics.py`.
-
-Step 07 adds `--backend trace|rtl` to `run_model_in_the_loop.py`. Trace uses
-`--live-executable`; the user-local RTL build uses `--backend rtl`,
-`--rtl-live-executable`, and `--rtl-output`. Both use the same PLAN/RESULT
-protocol and ExternalSession; RTL only changes the existing backend.
+```bash
+python3 final_project/validate_semantics.py <semantic.ndjson>
+python3 -m unittest final_project.test_semantics final_project.test_live_transport final_project.test_coordinator
+```
