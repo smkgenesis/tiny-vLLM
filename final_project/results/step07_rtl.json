@@ -1,0 +1,29 @@
+{
+  "case": "single",
+  "requests": [
+    "one"
+  ],
+  "baseline": null,
+  "observed": {
+    "token_ids": {
+      "one": [
+        264,
+        6233,
+        1992,
+        13,
+        1084,
+        374
+      ]
+    },
+    "finish_reasons": {
+      "one": "length"
+    }
+  },
+  "transparent": true,
+  "transport": {
+    "pid": 68809,
+    "bytes_sent": 2842,
+    "bytes_received": 1743,
+    "backend": "rtl"
+  }
+}

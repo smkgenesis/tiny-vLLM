@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "expected_transactions": 1056,
+  "completed_transactions": 1056,
+  "per_iteration_request_bytes": {
+    "0/one-8b045aad/True": 36864,
+    "1/one-8b045aad/False": 49152,
+    "1/one-8b045aad/True": 12288,
+    "2/one-8b045aad/False": 61440,
+    "2/one-8b045aad/True": 12288,
+    "3/one-8b045aad/False": 73728,
+    "3/one-8b045aad/True": 12288,
+    "4/one-8b045aad/False": 86016,
+    "4/one-8b045aad/True": 12288,
+    "5/one-8b045aad/False": 98304,
+    "5/one-8b045aad/True": 12288
+  }
+}

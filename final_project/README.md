@@ -18,3 +18,8 @@ does not expose `/dev/nvidia*`.
 Run the validator with `python3 final_project/validate_semantics.py <log>` and
 its synthetic checks with `cd final_project && python3 -m unittest -v
 test_semantics.py`.
+
+Step 07 adds `--backend trace|rtl` to `run_model_in_the_loop.py`. Trace uses
+`--live-executable`; the user-local RTL build uses `--backend rtl`,
+`--rtl-live-executable`, and `--rtl-output`. Both use the same PLAN/RESULT
+protocol and ExternalSession; RTL only changes the existing backend.

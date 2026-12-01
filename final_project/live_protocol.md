@@ -18,8 +18,10 @@ dependency; the protocol smoke test verifies this path directly.
 
 `ExternalSession` has only two live phases: ready and awaiting RESULT. PLAN is
 rejected while a RESULT is pending; RESULT is rejected unless it matches the
-completed PLAN iteration. A failed operation marks the session terminally
-failed, rather than attempting rollback. `CLOSE` rejects active ownership.
+completed PLAN iteration. The Python transport additionally enforces
+`READY → PLAN_SENT → BACKEND_DONE → READY`, so it cannot submit another PLAN
+before COMMITTED. A failed operation marks the session terminally failed,
+rather than attempting rollback. `CLOSE` rejects active ownership.
 
 The Python observer sends PLAN immediately after `Scheduler.schedule()` and
 then enters `model_executor.execute_model()` without receiving the pending
@@ -33,3 +35,7 @@ Python applies a bounded response deadline. stderr is written to a diagnostic
 sidecar file rather than an unread pipe. A normal close requires CLOSED and a
 zero subprocess exit status; failure cleanup terminates and reaps the child
 without converting the original error into a successful close.
+
+The deadline covers the complete newline-terminated response, including a
+child that writes only a partial NDJSON line. Python and C++ protocol timing
+uses Linux `CLOCK_MONOTONIC` host timestamps; these are not GPU timing records.

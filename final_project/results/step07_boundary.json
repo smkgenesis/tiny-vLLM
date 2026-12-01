@@ -1,0 +1,31 @@
+{
+  "case": "boundary",
+  "requests": [
+    "boundary"
+  ],
+  "baseline": null,
+  "observed": {
+    "token_ids": {
+      "boundary": [
+        16,
+        220,
+        16,
+        220
+      ],
+      "reuse": [
+        16,
+        220
+      ]
+    },
+    "finish_reasons": {
+      "boundary": "length",
+      "reuse": "length"
+    }
+  },
+  "transparent": true,
+  "transport": {
+    "pid": 62669,
+    "bytes_sent": 2952,
+    "bytes_received": 1749
+  }
+}

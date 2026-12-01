@@ -66,6 +66,10 @@ def main():
     parser.add_argument("--summary", required=True)
     parser.add_argument("--vllm-revision", required=True)
     parser.add_argument("--live-executable")
+    parser.add_argument("--backend", choices=["trace", "rtl"], default="trace")
+    parser.add_argument("--rtl-live-executable")
+    parser.add_argument("--rtl-output")
+    parser.add_argument("--rtl-pool-blocks", type=int, default=256)
     parser.add_argument("--protocol-log")
     parser.add_argument("--transaction-bytes", type=int, default=4096)
     parser.add_argument("--max-backend-cycles", type=int, default=10_000_000)
@@ -73,9 +77,15 @@ def main():
     parser.add_argument("--response-timeout", type=float, default=30.0)
     parser.add_argument("--serial-live", action="store_true",
                         help="Step 05 reference ordering: wait for backend before model execution")
+    parser.add_argument("--transaction-log",
+                        help="optional small focused C++ transaction NDJSON log")
     parser.add_argument("--prompt")
     parser.add_argument("--max-tokens", type=int, default=6)
     args = parser.parse_args()
+    if args.backend == "rtl":
+        if args.live_executable or not args.rtl_live_executable or not args.rtl_output:
+            parser.error("--backend rtl requires --rtl-live-executable and --rtl-output, not --live-executable")
+        args.live_executable = args.rtl_live_executable
     if bool(args.live_executable) != bool(args.protocol_log):
         parser.error("--live-executable and --protocol-log must be used together")
     requests = ([("prompt", args.prompt, args.max_tokens)] if args.prompt else
@@ -101,7 +111,11 @@ def main():
                                           max_backend_cycles=args.max_backend_cycles,
                                           backend_delay_ms=args.backend_delay_ms,
                                           response_timeout=args.response_timeout,
-                                          serial_reference=args.serial_live)
+                                          serial_reference=args.serial_live,
+                                          transaction_log=args.transaction_log,
+                                          rtl_output=args.rtl_output)
+                if args.backend == "rtl":
+                    transport.settings["rtl_pool_blocks"] = args.rtl_pool_blocks
             SemanticObserver(engine, stream, args.model, args.vllm_revision, transport)
             observed = run(engine, requests)
             if args.case == "boundary":
@@ -121,7 +135,7 @@ def main():
               "transparent": baseline is None or baseline == observed}
     if transport:
         result["transport"] = {"pid": transport.pid, "bytes_sent": transport.bytes_sent,
-                               "bytes_received": transport.bytes_received}
+                               "bytes_received": transport.bytes_received, "backend": args.backend}
     Path(args.summary).write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, sort_keys=True))
     raise SystemExit(0 if result["transparent"] else 1)

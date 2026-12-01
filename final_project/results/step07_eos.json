@@ -1,0 +1,27 @@
+{
+  "case": "single",
+  "requests": [
+    "prompt"
+  ],
+  "baseline": null,
+  "observed": {
+    "token_ids": {
+      "prompt": [
+        9707,
+        13,
+        14215,
+        13,
+        151645
+      ]
+    },
+    "finish_reasons": {
+      "prompt": "stop"
+    }
+  },
+  "transparent": true,
+  "transport": {
+    "pid": 61849,
+    "bytes_sent": 2466,
+    "bytes_received": 1466
+  }
+}

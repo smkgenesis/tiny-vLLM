@@ -1,12 +1,18 @@
 #include "tiny_vllm/core.hpp"
+#ifdef TINY_VLLM_LIVE_RTL
+#include "tiny_vllm/rtl_backend.hpp"
+#endif
 
 #include <charconv>
 #include <chrono>
 #include <deque>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <memory>
 #include <string_view>
 #include <thread>
+#include <time.h>
 #include <yaml-cpp/yaml.h>
 
 namespace {
@@ -28,8 +34,10 @@ void reply(const std::string& type, const std::string& extra = "") {
 }
 [[noreturn]] void protocol_error(const std::string& text) { throw Error("protocol_error", text); }
 U64 monotonic_ns() {
-    return std::chrono::duration_cast<std::chrono::nanoseconds>(
-        std::chrono::steady_clock::now().time_since_epoch()).count();
+    timespec stamp{};
+    if (clock_gettime(CLOCK_MONOTONIC, &stamp) != 0)
+        throw Error("protocol_error", "clock_gettime(CLOCK_MONOTONIC) failed");
+    return U64(stamp.tv_sec) * 1000000000ULL + U64(stamp.tv_nsec);
 }
 U64 scalar_number(const YAML::Node& value, const char* key) {
     if (!value || !value.IsScalar()) protocol_error(std::string("Missing integer field: ") + key);
@@ -41,6 +49,9 @@ U64 scalar_number(const YAML::Node& value, const char* key) {
     return result;
 }
 U64 number(const YAML::Node& node, const char* key) { return scalar_number(node[key], key); }
+U64 optional_number(const YAML::Node& node, const char* key, U64 fallback = 0) {
+    return node[key] ? number(node, key) : fallback;
+}
 std::string text(const YAML::Node& node, const char* key) {
     const auto value = node[key];
     if (!value || !value.IsScalar()) protocol_error(std::string("Missing string field: ") + key);
@@ -64,12 +75,17 @@ Config session_config(const YAML::Node& message) {
     c.transaction_bytes = number(message, "transaction_bytes");
     c.max_outstanding = number(message, "max_outstanding");
     c.max_backend_cycles = number(message, "max_backend_cycles");
-    c.max_tokens_per_step = c.prefill_chunk_tokens = c.max_active_requests = c.pool_blocks = 1;
+    c.max_tokens_per_step = c.prefill_chunk_tokens = c.max_active_requests = 1;
+#ifdef TINY_VLLM_LIVE_RTL
+    c.pool_blocks = optional_number(message, "rtl_pool_blocks", 1);
+#else
+    c.pool_blocks = 1;
+#endif
     validate_geometry(c);
     return c;
 }
-U64 optional_number(const YAML::Node& node, const char* key, U64 fallback = 0) {
-    return node[key] ? number(node, key) : fallback;
+std::string optional_text(const YAML::Node& node, const char* key) {
+    return node[key] ? text(node, key) : "";
 }
 std::vector<ExternalPlan> plans(const YAML::Node& message) {
     const auto iteration = number(message, "iteration");
@@ -93,8 +109,25 @@ std::vector<ExternalCompletion> completions(const YAML::Node& message) {
     return result;
 }
 struct ProtocolSink final : Sink {
+    std::ofstream transactions;
+    explicit ProtocolSink(const std::string& transaction_log) {
+        if (!transaction_log.empty()) {
+            transactions.open(transaction_log);
+            if (!transactions) protocol_error("Cannot open transaction log");
+        }
+    }
     void event(const Event&) override {}
-    void transaction(const TransactionEvent&) override {}
+    void transaction(const TransactionEvent& event) override {
+        if (!transactions) return;
+        transactions << "{\"action\":" << quote(event.action)
+                     << ",\"request_id\":" << quote(event.request_id)
+                     << ",\"iteration\":" << event.step
+                     << ",\"layer\":" << event.layer
+                     << ",\"address\":" << event.request.address
+                     << ",\"bytes\":" << event.request.bytes
+                     << ",\"write\":" << (event.request.write ? "true" : "false")
+                     << ",\"transaction_id\":" << event.request.id << "}\n";
+    }
 };
 class DelayedTraceBackend final : public Backend {
     TraceBackend trace_;
@@ -139,9 +172,16 @@ int main() {
             if (type == "SESSION") {
                 if (session) protocol_error("Duplicate SESSION");
                 config = std::make_unique<Config>(session_config(message));
+#ifdef TINY_VLLM_LIVE_RTL
+                const auto output = optional_text(message, "rtl_output");
+                if (output.empty()) protocol_error("RTL live SESSION requires rtl_output");
+                std::filesystem::create_directories(output);
+                backend = std::make_unique<RtlBackend>(*config, RtlConfig{}, output);
+#else
                 const auto delay_ms = optional_number(message, "backend_delay_ms");
                 backend = std::make_unique<DelayedTraceBackend>(delay_ms);
-                sink = std::make_unique<ProtocolSink>();
+#endif
+                sink = std::make_unique<ProtocolSink>(optional_text(message, "transaction_log"));
                 stats = std::make_unique<Stats>();
                 session = std::make_unique<ExternalSession>(*config, *backend, *sink, *stats);
                 reply("READY");
@@ -173,6 +213,11 @@ int main() {
             } else if (type == "CLOSE") {
                 if (!session) protocol_error("CLOSE before SESSION");
                 session->close();
+#ifdef TINY_VLLM_LIVE_RTL
+                auto& rtl = static_cast<RtlBackend&>(*backend);
+                rtl.verify_drained();
+                rtl.finish("ok");
+#endif
                 reply("CLOSED");
                 return 0;
             } else {

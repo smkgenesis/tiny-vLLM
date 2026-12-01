@@ -1,0 +1,151 @@
+[
+  {
+    "workload": "single",
+    "backend": "trace",
+    "iterations": 6,
+    "requests": 1,
+    "prompt_tokens": 3,
+    "generated_tokens": 6,
+    "finish_reasons": {
+      "one": "length"
+    },
+    "analytical_write_bytes": 98304,
+    "observed_write_bytes": 98304,
+    "analytical_read_bytes": 368640,
+    "observed_read_bytes": 368640,
+    "generated_transactions": 1056,
+    "completed_transactions": 1056,
+    "lifecycle_valid": true,
+    "completion_order_valid": true,
+    "output_transparent": true,
+    "unsupported": []
+  },
+  {
+    "workload": "chunked",
+    "backend": "trace",
+    "iterations": 5,
+    "requests": 1,
+    "prompt_tokens": 81,
+    "generated_tokens": 3,
+    "finish_reasons": {
+      "chunk": "length"
+    },
+    "analytical_write_bytes": 1019904,
+    "observed_write_bytes": 1019904,
+    "analytical_read_bytes": 2027520,
+    "observed_read_bytes": 2027520,
+    "generated_transactions": 1920,
+    "completed_transactions": 1920,
+    "lifecycle_valid": true,
+    "completion_order_valid": true,
+    "output_transparent": true,
+    "unsupported": []
+  },
+  {
+    "workload": "multi",
+    "backend": "trace",
+    "iterations": 6,
+    "requests": 2,
+    "prompt_tokens": 33,
+    "generated_tokens": 8,
+    "finish_reasons": {
+      "short": "length",
+      "long": "length"
+    },
+    "analytical_write_bytes": 479232,
+    "observed_write_bytes": 479232,
+    "analytical_read_bytes": 2027520,
+    "observed_read_bytes": 2027520,
+    "generated_transactions": 2112,
+    "completed_transactions": 2112,
+    "lifecycle_valid": true,
+    "completion_order_valid": true,
+    "output_transparent": true,
+    "unsupported": []
+  },
+  {
+    "workload": "boundary",
+    "backend": "trace",
+    "iterations": 6,
+    "requests": 2,
+    "prompt_tokens": 29,
+    "generated_tokens": 6,
+    "finish_reasons": {
+      "boundary": "length",
+      "reuse": "length"
+    },
+    "analytical_write_bytes": 663552,
+    "observed_write_bytes": 663552,
+    "analytical_read_bytes": 1413120,
+    "observed_read_bytes": 1413120,
+    "generated_transactions": 1536,
+    "completed_transactions": 1536,
+    "lifecycle_valid": true,
+    "completion_order_valid": true,
+    "output_transparent": true,
+    "unsupported": []
+  },
+  {
+    "workload": "eos",
+    "backend": "trace",
+    "iterations": 5,
+    "requests": 1,
+    "prompt_tokens": 26,
+    "generated_tokens": 5,
+    "finish_reasons": {
+      "prompt": "stop"
+    },
+    "analytical_write_bytes": 368640,
+    "observed_write_bytes": 368640,
+    "analytical_read_bytes": 1400832,
+    "observed_read_bytes": 1400832,
+    "generated_transactions": 1344,
+    "completed_transactions": 1344,
+    "lifecycle_valid": true,
+    "completion_order_valid": true,
+    "output_transparent": true,
+    "unsupported": []
+  },
+  {
+    "workload": "transparency",
+    "backend": "trace",
+    "iterations": 6,
+    "requests": 1,
+    "prompt_tokens": 3,
+    "generated_tokens": 6,
+    "finish_reasons": {
+      "one": "length"
+    },
+    "analytical_write_bytes": 98304,
+    "observed_write_bytes": 98304,
+    "analytical_read_bytes": 368640,
+    "observed_read_bytes": 368640,
+    "generated_transactions": 1056,
+    "completed_transactions": 1056,
+    "lifecycle_valid": true,
+    "completion_order_valid": true,
+    "output_transparent": true,
+    "unsupported": []
+  },
+  {
+    "workload": "rtl_single",
+    "backend": "rtl",
+    "iterations": 6,
+    "requests": 1,
+    "prompt_tokens": 3,
+    "generated_tokens": 6,
+    "finish_reasons": {
+      "one": "length"
+    },
+    "analytical_write_bytes": 98304,
+    "observed_write_bytes": 98304,
+    "analytical_read_bytes": 368640,
+    "observed_read_bytes": 368640,
+    "generated_transactions": 1056,
+    "completed_transactions": 1056,
+    "lifecycle_valid": true,
+    "completion_order_valid": true,
+    "output_transparent": true,
+    "unsupported": []
+  }
+]
