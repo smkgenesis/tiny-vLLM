@@ -110,7 +110,7 @@ Validate each resulting log with `python3 validate_semantics.py <log>`.
 ## Size accounting
 
 Step 03 adds 273 production Python lines (observer, runner, validator), 50
-test lines, and 120 dedicated documentation/report lines (schema plus this
+test lines, and 152 dedicated documentation/report lines (schema plus this
 report). The five JSON/NDJSON result pairs total 256 lines and 28,690 bytes.
 They are retained as small reproducibility artifacts; no build products,
 models, virtual environments, third-party sources, or large raw logs are
