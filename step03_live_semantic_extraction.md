@@ -39,7 +39,7 @@ All logs are in `final_project/results/` and validate with
 | E4 reuse | subsequent [0,21) received blocks 3,4 after 1,2 release | NOT OBSERVED (honest) |
 | E5 transparency | baseline and observed IDs `[264,6233,1992,13,1084,374]`, finish `length` | PASS |
 
-The strengthened validator's ten synthetic cases pass. They include the
+The strengthened validator's thirteen synthetic cases pass. They include the
 previous normal/missing-result/range/finished-request cases plus a cumulative
 generated count of 100, reordered execution events, duplicate block ownership,
 incorrect release, mismatched request identity, and duplicate SESSION.
@@ -60,6 +60,12 @@ RESULT labels every count as direct request state or `free_hook` state.
 The validator now checks stream order, all four per-iteration event types,
 request identity correspondence, frontiers, exact cumulative token arithmetic,
 block ownership/coverage/release, completion, and end-of-stream leaks.
+It additionally enforces the exact PLAN → BEGIN → COMPLETE → RESULT phase
+order, including duplicate BEGIN/COMPLETE rejection, and rejects duplicated or
+negative block IDs, terminal-state inconsistencies, and changed active tables.
+The observer explicitly limits this prototype to `cache_dtype=auto` with a
+BF16 two-byte model dtype; other KV-cache dtypes fail rather than being
+misreported.
 
 ## STEP 02 corrections and unresolved dependency work
 

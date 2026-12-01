@@ -30,7 +30,7 @@ class ValidatorTest(unittest.TestCase):
     def test_missing_result(self): self.assertIn("incomplete iteration", validate(self.bad()[:-1]))
     def test_duplicate_session(self):
         bad = self.bad(); bad.append({"type": "SESSION", "block_size": 16})
-        self.assertIn("stream must start with exactly one SESSION", validate(bad))
+        self.assertIn("stream must contain exactly one SESSION", validate(bad))
     def test_bad_range(self):
         bad = self.bad(); bad[1]["requests"][0]["token_range"] = [0, 2]
         self.assertTrue(any("invalid range" in error for error in validate(bad)))
@@ -39,7 +39,11 @@ class ValidatorTest(unittest.TestCase):
         self.assertIn("inconsistent generated count", validate(bad))
     def test_reordered_events(self):
         bad = self.bad(); bad[2], bad[3] = bad[3], bad[2]
-        self.assertIn("unexpected MODEL_EXECUTE_COMPLETE", validate(bad))
+        self.assertTrue(any("unexpected event order" in error for error in validate(bad)))
+
+    def test_duplicate_complete(self):
+        bad = self.bad(); bad.insert(4, copy.deepcopy(bad[3]))
+        self.assertTrue(any("unexpected event order" in error for error in validate(bad)))
     def test_duplicate_block_owner(self):
         bad = self.bad(); duplicate = copy.deepcopy(bad[1]["requests"][0]); duplicate["request_id"] = "other"
         bad[1]["requests"].append(duplicate)
@@ -47,6 +51,14 @@ class ValidatorTest(unittest.TestCase):
     def test_incorrect_release(self):
         bad = self.bad(); bad[-1]["released"][0]["block_table"] = [[8]]
         self.assertIn("incorrect release", validate(bad))
+
+    def test_duplicate_block_inside_table(self):
+        bad = self.bad(); bad[1]["requests"][0]["block_table"] = [[7, 7]]
+        self.assertTrue(any("invalid block table" in error for error in validate(bad)))
+
+    def test_terminal_count_mismatch(self):
+        bad = self.bad(); bad[-1]["released"][0]["terminal_state"]["generated_tokens"] = 2
+        self.assertIn("inconsistent terminal state", validate(bad))
     def test_mismatched_request_identity(self):
         bad = self.bad(); bad[-1]["requests"][0]["request_id"] = "other"
         self.assertIn("mismatched request identities", validate(bad))

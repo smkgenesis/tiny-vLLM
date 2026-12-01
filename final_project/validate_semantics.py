@@ -8,98 +8,82 @@ def load(path):
 
 
 def blocks(table):
-    return {(group, block) for group, group_blocks in enumerate(table)
-            for block in group_blocks}
+    seen = set()
+    for group, group_blocks in enumerate(table):
+        for block in group_blocks:
+            if not isinstance(block, int) or block < 0 or (group, block) in seen:
+                return None
+            seen.add((group, block))
+    return seen
 
 
 def validate(events):
-    errors, state, expected_iteration = [], None, 0
-    requests, owners, finished = {}, {}, set()
-    sessions = [event for event in events if event.get("type") == "SESSION"]
-    if len(sessions) != 1 or not events or events[0] is not sessions[0]:
-        return ["stream must start with exactly one SESSION"]
-    block_size = sessions[0]["block_size"]
+    errors, phase, expected = [], "SESSION", 0
+    plans, requests, owners, finished = {}, {}, {}, set()
+    if not events or events[0].get("type") != "SESSION":
+        return ["stream must start with SESSION"]
+    if sum(event.get("type") == "SESSION" for event in events) != 1:
+        return ["stream must contain exactly one SESSION"]
+    block_size = events[0].get("block_size", 0)
+    if not isinstance(block_size, int) or block_size <= 0:
+        return ["invalid SESSION block size"]
     for event in events[1:]:
         kind, iteration = event.get("type"), event.get("iteration")
-        if kind == "SESSION":
-            errors.append("duplicate SESSION")
-        elif kind == "PLAN":
-            if state is not None or iteration != expected_iteration:
-                errors.append("unexpected PLAN ordering")
-            state = {row["request_id"]: row for row in event["requests"]}
-            if len(state) != len(event["requests"]):
-                errors.append("duplicate request in PLAN")
-            for request_id, row in state.items():
+        if kind == "PLAN" and phase == "SESSION" and iteration == expected:
+            plans = {row["request_id"]: row for row in event["requests"]}
+            if len(plans) != len(event["requests"]): errors.append("duplicate request in PLAN")
+            for request_id, row in plans.items():
                 begin, end = row["token_range"]
-                if request_id in finished:
-                    errors.append("scheduled finished request")
-                if row["computed_tokens_before"] != begin or end - begin != row["scheduled_tokens"] or end <= begin:
-                    errors.append(f"invalid range {request_id}")
+                table = blocks(row["block_table"])
                 prior = requests.get(request_id)
-                if prior is None and begin != 0:
-                    errors.append(f"nonzero initial frontier {request_id}")
+                if request_id in finished: errors.append("scheduled finished request")
+                if begin < 0 or end <= begin or begin != row["computed_tokens_before"] or end - begin != row["scheduled_tokens"]:
+                    errors.append(f"invalid range {request_id}")
+                if prior is None and begin != 0: errors.append(f"nonzero initial frontier {request_id}")
                 if prior and (prior["computed"] != begin or prior["generated"] != row["generated_tokens_before"]):
                     errors.append(f"discontinuous request frontier {request_id}")
-                required = (end + block_size - 1) // block_size
-                table = row["block_table"]
-                if not table or len(table[0]) < required:
-                    errors.append(f"insufficient block table {request_id}")
-                for block in blocks(table):
-                    if block in owners and owners[block] != request_id:
-                        errors.append("duplicate block ownership")
+                if table is None or not row["block_table"] or len(row["block_table"][0]) < (end + block_size - 1) // block_size:
+                    errors.append(f"invalid block table {request_id}")
+                    requests.setdefault(request_id, {})["blocks"] = set()
+                    continue
+                if prior and not prior["blocks"].issubset(table): errors.append("changed active block mapping")
+                for block in table:
+                    if block in owners and owners[block] != request_id: errors.append("duplicate block ownership")
                     owners[block] = request_id
-        elif kind == "MODEL_EXECUTE_BEGIN":
-            if state is None or iteration != expected_iteration:
-                errors.append("unexpected MODEL_EXECUTE_BEGIN")
-            elif state is not None:
-                state = {"plan": state, "begun": True}
-        elif kind == "MODEL_EXECUTE_COMPLETE":
-            if not isinstance(state, dict) or "plan" not in state or not state.get("begun") or iteration != expected_iteration:
-                errors.append("unexpected MODEL_EXECUTE_COMPLETE")
-            else:
-                state["complete"] = True
-        elif kind == "RESULT":
-            if not isinstance(state, dict) or "plan" not in state or not state.get("complete") or iteration != expected_iteration:
-                errors.append("unexpected RESULT")
-                continue
-            plan, result = state["plan"], {row["request_id"]: row for row in event["requests"]}
-            if set(plan) != set(result) or len(result) != len(event["requests"]):
-                errors.append("mismatched request identities")
-            for request_id, planned in plan.items():
+                requests.setdefault(request_id, {})["blocks"] = table
+            phase = "PLAN"
+        elif kind == "MODEL_EXECUTE_BEGIN" and phase == "PLAN" and iteration == expected:
+            phase = "BEGIN"
+        elif kind == "MODEL_EXECUTE_COMPLETE" and phase == "BEGIN" and iteration == expected:
+            phase = "COMPLETE"
+        elif kind == "RESULT" and phase == "COMPLETE" and iteration == expected:
+            result = {row["request_id"]: row for row in event["requests"]}
+            if set(plans) != set(result) or len(result) != len(event["requests"]): errors.append("mismatched request identities")
+            released = {row["request_id"]: row for row in event["released"]}
+            if len(released) != len(event["released"]): errors.append("duplicate release")
+            for request_id, planned in plans.items():
                 row = result.get(request_id)
-                if row is None:
-                    continue
-                if row["computed_tokens_after"] != planned["token_range"][1]:
-                    errors.append(f"inconsistent computed frontier {request_id}")
-                if row["generated_tokens_total"] != planned["generated_tokens_before"] + len(row["generated_token_ids"]):
-                    errors.append("inconsistent generated count")
-                if not row["finished"] and row.get("block_table") != planned["block_table"]:
-                    errors.append("unexpected active block table")
-                requests[request_id] = {"computed": row["computed_tokens_after"],
-                                        "generated": row["generated_tokens_total"]}
+                if row is None: continue
+                if row["computed_tokens_after"] != planned["token_range"][1]: errors.append(f"inconsistent computed frontier {request_id}")
+                if row["generated_tokens_total"] != planned["generated_tokens_before"] + len(row["generated_token_ids"]): errors.append("inconsistent generated count")
+                if row["finished"] != (request_id in released): errors.append("missing or contradictory release")
                 if row["finished"]:
+                    terminal = released.get(request_id, {}).get("terminal_state", {})
+                    if terminal.get("source") != "free_hook" or terminal.get("computed_tokens") != row["computed_tokens_after"] or terminal.get("generated_tokens") != row["generated_tokens_total"] or not terminal.get("finished"):
+                        errors.append("inconsistent terminal state")
+                    table = blocks(released.get(request_id, {}).get("block_table", []))
+                    if table != requests[request_id]["blocks"]: errors.append("incorrect release")
+                    for block in table or (): owners.pop(block, None)
                     finished.add(request_id)
-            for release in event["released"]:
-                request_id, released = release["request_id"], blocks(release["block_table"])
-                row = result.get(request_id)
-                if row is None or not row["finished"] or release["terminal_state"]["source"] != "free_hook":
-                    errors.append("incorrect release")
-                    continue
-                owned = {block for block, owner in owners.items() if owner == request_id}
-                if released != owned:
-                    errors.append("incorrect release")
-                for block in released:
-                    owners.pop(block, None)
-            state = None
-            expected_iteration += 1
+                elif blocks(row.get("block_table") or []) != requests[request_id]["blocks"]:
+                    errors.append("unexpected active block table")
+                requests[request_id].update(computed=row["computed_tokens_after"], generated=row["generated_tokens_total"])
+            phase, expected = "SESSION", expected + 1
         else:
-            errors.append(f"unexpected event {kind}")
-    if state is not None:
-        errors.append("incomplete iteration")
-    if owners:
-        errors.append("leaked logical block ownership")
-    if requests and any(request_id not in finished for request_id in requests):
-        errors.append("unfinished request at end of stream")
+            errors.append(f"unexpected event order {kind}")
+    if phase != "SESSION": errors.append("incomplete iteration")
+    if owners: errors.append("leaked logical block ownership")
+    if any(request_id not in finished for request_id in requests): errors.append("unfinished request at end of stream")
     return errors
 
 

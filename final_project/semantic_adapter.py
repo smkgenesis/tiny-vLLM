@@ -55,12 +55,16 @@ class SemanticObserver:
         failures = []
         if type(self.engine.engine_core).__name__ != "InprocClient":
             failures.append("requires V1 InprocClient")
-        if self.core.async_scheduling:
+        if self.core.async_scheduling or self.core.batch_queue is not None:
             failures.append("asynchronous scheduling is unsupported")
         if config.cache_config.enable_prefix_caching:
             failures.append("prefix caching is unsupported")
         if config.speculative_config is not None or self.scheduler.num_lookahead_tokens:
             failures.append("speculative decoding is unsupported")
+        if (config.cache_config.cache_dtype != "auto"
+                or str(config.model_config.dtype) != "torch.bfloat16"
+                or config.model_config.dtype.itemsize != 2):
+            failures.append("requires verified auto/BF16 KV-cache dtype")
         if getattr(model, "is_encoder_decoder", False):
             failures.append("encoder-decoder models are unsupported")
         if self.scheduler.kv_cache_manager.num_kv_cache_groups != 1:
