@@ -78,11 +78,31 @@ metadata results.
 
 ## Reproduction
 
-Use the host-context virtual environment and run
-`final_project/run_semantic_experiment.py` once for each of `single`,
-`chunked`, `multi`, `boundary`, and `transparency`; the exact successful
-arguments are recoverable from the committed scripts and result names. Then
-run `python3 final_project/validate_semantics.py final_project/results/<log>`.
+Use the host-context virtual environment, set `MODEL` to the local Qwen
+snapshot path, then run:
+
+```bash
+for ITEM in single:e1_single chunked:e2_chunked multi:e3_multi boundary:e4_boundary transparency:e5_transparency; do
+  CASE=${ITEM%%:*}; NAME=${ITEM##*:}
+  <vllm-venv>/bin/python tiny-vLLM/final_project/run_semantic_experiment.py \
+    --model "$MODEL" --case "$CASE" \
+    --log tiny-vLLM/final_project/results/$NAME.ndjson \
+    --summary tiny-vLLM/final_project/results/$NAME.json \
+    --vllm-revision f0457fcf261115a926b1b7525cb9b965055908e2
+done
+cd tiny-vLLM/final_project && python3 -m unittest -v test_semantics.py
+```
+
+Validate each resulting log with `python3 validate_semantics.py <log>`.
+
+## Size accounting
+
+Step 03 adds 273 production Python lines (observer, runner, validator), 50
+test lines, and 120 dedicated documentation/report lines (schema plus this
+report). The five JSON/NDJSON result pairs total 256 lines and 28,690 bytes.
+They are retained as small reproducibility artifacts; no build products,
+models, virtual environments, third-party sources, or large raw logs are
+tracked.
 
 No files were deleted. New source: the observer, runner, validator, and seven
 unit-test cases. New dependencies: none. Result artifacts are small NDJSON and
