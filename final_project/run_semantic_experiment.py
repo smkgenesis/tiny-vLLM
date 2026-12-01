@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Run one small, synchronous vLLM semantic-observation experiment."""
+import argparse
+import json
+import os
+from pathlib import Path
+
+# This must precede vLLM imports: the observer requires InprocClient.
+os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] = "0"
+
+from vllm import LLMEngine, SamplingParams
+from vllm.engine.arg_utils import EngineArgs
+
+from semantic_adapter import SemanticObserver
+
+
+def make_engine(model, batch_tokens):
+    args = EngineArgs(
+        model=model, tokenizer=model, dtype="bfloat16", max_model_len=256,
+        max_num_seqs=2, max_num_batched_tokens=batch_tokens,
+        gpu_memory_utilization=0.35, enforce_eager=True, enable_prefix_caching=False,
+        tensor_parallel_size=1, pipeline_parallel_size=1, async_scheduling=False,
+        disable_log_stats=True,
+    )
+    return LLMEngine.from_engine_args(args, enable_multiprocessing=False)
+
+
+def workload(case):
+    if case == "single":
+        return [("one", "The sky is", 6)]
+    if case == "chunked":
+        return [("chunk", "word " * 80, 3)]
+    if case == "multi":
+        return [("short", "One plus one is", 2),
+                ("long", "Explain briefly: " + "memory " * 24, 6)]
+    if case == "boundary":
+        return [("boundary", "token " * 28, 4)]
+    raise ValueError(case)
+
+
+def run(engine, requests):
+    params = {request_id: SamplingParams(temperature=0.0, top_p=1.0, max_tokens=limit)
+              for request_id, _, limit in requests}
+    for request_id, prompt, _ in requests:
+        engine.add_request(request_id, prompt, params[request_id])
+    tokens, reasons = {}, {}
+    while engine.has_unfinished_requests():
+        for output in engine.step():
+            choice = output.outputs[0]
+            tokens[output.request_id] = list(choice.token_ids)
+            reasons[output.request_id] = choice.finish_reason
+    return {"token_ids": tokens, "finish_reasons": reasons}
+
+
+def combine(first, second):
+    return {"token_ids": first["token_ids"] | second["token_ids"],
+            "finish_reasons": first["finish_reasons"] | second["finish_reasons"]}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--case", choices=["single", "chunked", "multi", "boundary", "transparency"], required=True)
+    parser.add_argument("--log", required=True)
+    parser.add_argument("--summary", required=True)
+    parser.add_argument("--vllm-revision", required=True)
+    args = parser.parse_args()
+    requests = workload("single" if args.case == "transparency" else args.case)
+    batch_tokens = 32 if args.case == "chunked" else 256
+    log = Path(args.log)
+    log.parent.mkdir(parents=True, exist_ok=True)
+    if args.case == "transparency":
+        plain = make_engine(args.model, batch_tokens)
+        try:
+            baseline = run(plain, requests)
+        finally:
+            plain.engine_core.shutdown()
+    else:
+        baseline = None
+    engine = make_engine(args.model, batch_tokens)
+    try:
+        with log.open("w") as stream:
+            SemanticObserver(engine, stream, args.model, args.vllm_revision)
+            observed = run(engine, requests)
+            if args.case == "boundary":
+                # Submit only after the first request is fully released so the
+                # native allocator, not this program, decides whether to reuse.
+                observed = combine(observed, run(engine, [("reuse", "again " * 20, 2)]))
+    finally:
+        engine.engine_core.shutdown()
+    result = {"case": args.case, "requests": [row[0] for row in requests],
+              "baseline": baseline, "observed": observed,
+              "transparent": baseline is None or baseline == observed}
+    Path(args.summary).write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps(result, sort_keys=True))
+    raise SystemExit(0 if result["transparent"] else 1)
+
+
+if __name__ == "__main__":
+    main()

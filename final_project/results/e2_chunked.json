@@ -1,0 +1,20 @@
+{
+  "case": "chunked",
+  "requests": [
+    "chunk"
+  ],
+  "baseline": null,
+  "observed": {
+    "token_ids": {
+      "chunk": [
+        16,
+        3409,
+        3409
+      ]
+    },
+    "finish_reasons": {
+      "chunk": "length"
+    }
+  },
+  "transparent": true
+}

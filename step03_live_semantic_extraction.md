@@ -1,0 +1,91 @@
+# STEP 03 — Live Semantic Extraction
+
+## Scope and environment
+
+The implementation is a runtime observer for pinned vLLM
+`f0457fcf261115a926b1b7525cb9b965055908e2`, exercised on GB10 with
+Qwen/Qwen2.5-0.5B-Instruct local revision
+`7ae557604adf67be50417f59c2c2f167def9a775`. It forces V1 in-process mode,
+BF16, eager execution, TP=1, prefix caching off, speculative decoding off,
+and asynchronous scheduling off. The observed attention backend was
+FlashAttention 2. No vLLM source file was modified.
+
+## Implementation
+
+`final_project/semantic_adapter.py` wraps the existing `Scheduler.schedule`,
+`model_executor.execute_model`, `Scheduler.update_from_output`, and the
+authoritative KV-cache-manager `free` method. It emits one SESSION record and
+the PLAN/RESULT contract in NDJSON. `MODEL_EXECUTE_COMPLETE` is placed at
+`update_from_output` entry, which follows `future.result()` in the pinned
+`EngineCore.step`; it is a host completion observation, not a GPU timing
+measurement. No model weights, numerical KV tensors, or hidden states are
+read or copied.
+
+The adapter uses SchedulerOutput's immutable per-request pre-schedule counts,
+not a copied scheduler or allocator. This is the only new production
+abstraction; it uses Python's standard library exclusively.
+
+## Results
+
+All logs are in `final_project/results/` and validate with
+`validate_semantics.py`.
+
+| Experiment | Observation | Result |
+| --- | --- | --- |
+| E1 single | prefill then six decode outputs and release | PASS |
+| E2 chunked prefill | ranges [0,32), [32,64), [64,81) | PASS |
+| E3 multi | two distinct request IDs; short request releases first | PASS |
+| E4 boundary/lifecycle | 16-token blocks; [0,29) used blocks 1,2 and was released | PASS |
+| E4 reuse | subsequent [0,21) received blocks 3,4 after 1,2 release | NOT OBSERVED (honest) |
+| E5 transparency | baseline and observed IDs `[264,6233,1992,13,1084,374]`, finish `length` | PASS |
+
+The validator's seven synthetic cases pass: normal stream, missing RESULT,
+duplicate iteration, invalid range, inconsistent generated count, insufficient
+block table, and scheduling a finished request.
+
+## STEP 02 corrections and unresolved dependency work
+
+The checked-in driver now forces `VLLM_ENABLE_V1_MULTIPROCESSING=0` before
+vLLM import. The recorded same-config, greedy, eight-token plain and
+2.000542456-second-paused runs match exactly and both finish by `length`.
+This establishes controlled in-process loop equivalence, but it is not a
+comparison to the high-level `LLM.generate` interface; that interface did not
+provide an identical proven configuration in the audited setup. G2 is thus
+PARTIAL rather than overclaimed PASS.
+
+RTL remains BLOCKED: the available Verilator source build stopped at missing
+`help2man`, and system package installation requires unavailable administrator
+authorization. Catch2 is likewise absent and apt cannot acquire the package
+database lock as an unprivileged user. Neither issue changes trace or GPU
+metadata results.
+
+## Gates
+
+| Gate | Status |
+| --- | --- |
+| G1 STEP 02 GitHub review submission | BLOCKED — local commits exist; configured `gh` token is invalid |
+| G2 controlled native output equivalence | PARTIAL |
+| G3 actual GPU instrumented inference | PASS |
+| G4 PLAN/RESULT pairing | PASS |
+| G5 single request | PASS |
+| G6 chunked prefill | PASS |
+| G7 multiple requests | PASS |
+| G8 KV boundary/lifecycle | PASS — reuse not observed |
+| G9 instrumentation transparency | PASS |
+| G10 validator tests | PASS (7/7) |
+| G11 minimal implementation/dependencies | PASS |
+| G12 STEP 03 GitHub review submission | BLOCKED — authentication |
+
+## Reproduction
+
+Use the host-context virtual environment and run
+`final_project/run_semantic_experiment.py` once for each of `single`,
+`chunked`, `multi`, `boundary`, and `transparency`; the exact successful
+arguments are recoverable from the committed scripts and result names. Then
+run `python3 final_project/validate_semantics.py final_project/results/<log>`.
+
+No files were deleted. New source: the observer, runner, validator, and seven
+unit-test cases. New dependencies: none. Result artifacts are small NDJSON and
+JSON summaries only. The design follows Occam's Razor by observing the four
+native boundaries instead of creating a scheduler, cache allocator, C++
+service, IPC protocol, or vLLM patch.
