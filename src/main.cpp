@@ -153,10 +153,10 @@ int main(int argc, char** argv) {
 #elif defined(TINY_VLLM_RTL)
     const std::string usage = "Usage: tiny-vllm-rtl --config FILE --rtl-config FILE --output NEW_DIRECTORY [--rtl single|split-rw] [--inject-fault address|drop-completion|duplicate-completion]\n";
 #else
-    const std::string usage = "Usage: tiny-vllm-trace --config FILE --output NEW_DIRECTORY\n";
+    const std::string usage = "Usage: tiny-vllm-trace --config FILE --output NEW_DIRECTORY [--external-plans FILE]\n";
 #endif
     if (argc == 2 && std::string_view(argv[1]) == "--help") { std::cout << usage; return 0; }
-    fs::path config_path, output_path;
+    fs::path config_path, output_path, external_plans_path;
     std::string fault = "none";
 #ifdef TINY_VLLM_TARGET
     bool waveform = false;
@@ -176,6 +176,7 @@ int main(int argc, char** argv) {
         if (i + 1 >= argc) { std::cerr << usage; return 2; }
         if (option == "--config" && config_path.empty()) config_path = argv[++i];
         else if (option == "--output" && output_path.empty()) output_path = argv[++i];
+        else if (option == "--external-plans" && external_plans_path.empty()) external_plans_path = argv[++i];
 #ifdef TINY_VLLM_RTL
         else if (option == "--rtl" && architecture.empty()) architecture = argv[++i];
 #endif
@@ -208,15 +209,19 @@ int main(int argc, char** argv) {
     try {
         // Preserve the original input, including invalid configurations.
         if (fs::is_regular_file(config_path)) fs::copy_file(config_path, output_path / "input.yaml");
+        if (!external_plans_path.empty() && fs::is_regular_file(external_plans_path))
+            fs::copy_file(external_plans_path, output_path / "external_plans.yaml");
 #ifdef TINY_VLLM_CONFIGURED_HARDWARE
         if (fs::is_regular_file(rtl_config_path)) fs::copy_file(rtl_config_path, output_path / "rtl_input.yaml");
 #endif
         const auto config = load_config(config_path.string());
+        const auto external = external_plans_path.empty() ? std::vector<ExternalPlan>{}
+                                                           : load_external_plans(external_plans_path.string());
         write_file(output_path / "resolved_config.yaml", resolved_yaml(config));
         sink = std::make_unique<FileSink>(output_path);
 #ifdef TINY_VLLM_TARGET
         backend = std::make_unique<HardwareBackend>(output_path, waveform);
-        run(config, *backend, *sink, stats);
+        if (external.empty()) run(config, *backend, *sink, stats); else run_external(config, external, *backend, *sink, stats);
         backend->verify_drained();
 #elif defined(TINY_VLLM_CONFIGURED_HARDWARE)
         auto rtl_config = load_hardware_config(rtl_config_path.string());
@@ -225,11 +230,11 @@ int main(int argc, char** argv) {
 #endif
         write_file(output_path / "resolved_rtl_config.yaml", resolved_hardware_yaml(rtl_config));
         backend = std::make_unique<HardwareBackend>(config, rtl_config, output_path, fault);
-        run(config, *backend, *sink, stats);
+        if (external.empty()) run(config, *backend, *sink, stats); else run_external(config, external, *backend, *sink, stats);
         backend->verify_drained();
 #else
         TraceBackend trace;
-        run(config, trace, *sink, stats);
+        if (external.empty()) run(config, trace, *sink, stats); else run_external(config, external, trace, *sink, stats);
 #endif
     } catch (const Error& error) {
         status = error.status; message = error.what(); exit_code = status == "config_error" ? 2 : 3;

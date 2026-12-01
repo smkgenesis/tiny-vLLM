@@ -1,0 +1,25 @@
+plans:
+  - iteration: 0
+    request_id: external-A
+    prompt_tokens: 5
+    token_begin: 0
+    token_end: 3
+    block_table: [0]
+  - iteration: 1
+    request_id: external-A
+    prompt_tokens: 5
+    token_begin: 3
+    token_end: 5
+    block_table: [0, 1]
+  - iteration: 2
+    request_id: external-A
+    prompt_tokens: 5
+    token_begin: 5
+    token_end: 6
+    block_table: [0, 1]
+  - iteration: 3
+    request_id: external-A
+    prompt_tokens: 5
+    token_begin: 6
+    token_end: 7
+    block_table: [0, 1]

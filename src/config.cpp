@@ -123,6 +123,40 @@ Config load_config(const std::string& path) {
     }
 }
 
+std::vector<ExternalPlan> load_external_plans(const std::string& path) {
+    try {
+        const auto documents = YAML::LoadAllFromFile(path);
+        if (documents.size() != 1) invalid("Expected exactly one external-plan YAML document");
+        const auto root = documents.front();
+        keys(root, {"plans"}, "external root");
+        const auto plans = root["plans"];
+        if (!plans.IsSequence() || plans.size() == 0) invalid("plans must be a nonempty sequence");
+        std::vector<ExternalPlan> result;
+        for (const auto& plan : plans) {
+            keys(plan, {"iteration", "request_id", "prompt_tokens", "token_begin", "token_end", "block_table"},
+                 "external plan");
+            if (!plan["request_id"].IsScalar()) invalid("request_id must be a string scalar");
+            const auto table = plan["block_table"];
+            if (!table.IsSequence()) invalid("block_table must be a sequence");
+            ExternalPlan row{number(plan, "iteration"), number(plan, "prompt_tokens"),
+                             number(plan, "token_begin"), number(plan, "token_end"),
+                             plan["request_id"].Scalar(), {}};
+            for (const auto& block : table) {
+                if (!block.IsScalar()) invalid("block_table entries must be integers");
+                const auto text = block.Scalar();
+                U64 value{};
+                const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
+                if (error != std::errc{} || end != text.data() + text.size()) invalid("invalid block_table entry");
+                row.block_table.push_back(value);
+            }
+            result.push_back(std::move(row));
+        }
+        return result;
+    } catch (const YAML::Exception& error) {
+        invalid(error.what());
+    }
+}
+
 std::string resolved_yaml(const Config& c) {
     YAML::Node root;
     auto model = root["model"], scheduler = root["scheduler"];

@@ -27,10 +27,16 @@ U64 plus(U64 a, U64 b) {
         throw Error("protocol_error", "Counter overflow");
     return a + b;
 }
+U64 times(U64 a, U64 b) {
+    if (a && b > std::numeric_limits<U64>::max() / a)
+        throw Error("protocol_error", "Address arithmetic overflow");
+    return a * b;
+}
 U64 ceil_div(U64 a, U64 b) { return a / b + (a % b != 0); }
 
 struct StepPlan {
     std::size_t owner;
+    std::string_view request_id;
     U64 step, begin, end, frontier;
     bool prefill;
     std::span<const U64> blocks;
@@ -55,7 +61,7 @@ public:
         if (prefill) n = std::min(n, c_.prefill_chunk_tokens);
         if (!n) throw Error("protocol_error", "Scheduler made no progress");
         budget -= n;
-        return {owner, step, state.computed, state.computed + n, frontier, prefill, {}};
+        return {owner, c_.requests[owner].id, step, state.computed, state.computed + n, frontier, prefill, {}};
     }
 };
 
@@ -198,7 +204,7 @@ public:
                     request->id = stats_.generated = plus(stats_.generated, 1);
                     const auto& plan = plans[index];
                     offered = InFlight{{"generated", stats_.backend_cycles, plan.step, cursors[index].layer,
-                                        plan.prefill, *request, c_.requests[plan.owner].id}, index};
+                                        plan.prefill, *request, std::string(plan.request_id)}, index};
                     sink_.transaction(offered->event);
                     break;
                 }
@@ -322,5 +328,66 @@ void run(const Config& c, Backend& backend, Sink& sink, Stats& stats) {
     if (stats.generated != stats.accepted || stats.accepted != stats.completed || stats.outstanding ||
         stats.allocated_bytes || stats.reserved_bytes || stats.valid_kv_bytes || stats.active_requests)
         throw Error("protocol_error", "Final request/transaction/resource accounting mismatch");
+}
+
+void run_external(const Config& c, const std::vector<ExternalPlan>& external,
+                  Backend& backend, Sink& sink, Stats& stats) {
+    validate(c); // Reuse existing geometry/driver validation; requests are ignored below.
+    if (external.empty()) throw Error("config_error", "external plans must not be empty");
+    stats = {};
+    TransactionDriver driver(c, backend, sink, stats);
+    std::map<std::string, U64> computed;
+    std::map<std::string, std::vector<U64>> mappings;
+    std::size_t offset = 0;
+    U64 previous_iteration{};
+    bool first_iteration = true;
+    while (offset < external.size()) {
+        const U64 iteration = external[offset].iteration;
+        if ((!first_iteration && iteration != plus(previous_iteration, 1)) || (first_iteration && iteration != 0))
+            throw Error("protocol_error", "External iteration ids must start at zero and be contiguous");
+        first_iteration = false;
+        previous_iteration = iteration;
+        std::vector<StepPlan> plans;
+        while (offset < external.size() && external[offset].iteration == iteration) {
+            const auto& source = external[offset++];
+            if (source.request_id.empty() || !source.prompt_tokens || source.token_end <= source.token_begin)
+                throw Error("protocol_error", "Invalid external token range");
+            if (source.token_begin != computed[source.request_id])
+                throw Error("protocol_error", "Non-contiguous external token range");
+            if (source.token_begin < source.prompt_tokens && source.token_end > source.prompt_tokens)
+                throw Error("protocol_error", "Mixed prompt/decode range is unsupported");
+            const bool prefill = source.token_end <= source.prompt_tokens;
+            if (!prefill && source.token_end - source.token_begin != 1)
+                throw Error("protocol_error", "Multi-token decode is unsupported");
+            const auto required = ceil_div(source.token_end, c.block_tokens);
+            if (source.block_table.size() < required)
+                throw Error("protocol_error", "External block table is insufficient");
+            std::set<U64> unique(source.block_table.begin(), source.block_table.end());
+            if (unique.size() != source.block_table.size())
+                throw Error("protocol_error", "Duplicate external block id");
+            auto& prior = mappings[source.request_id];
+            if (!prior.empty() && (source.block_table.size() < prior.size()
+                                   || !std::equal(prior.begin(), prior.end(), source.block_table.begin())))
+                throw Error("protocol_error", "External block mapping changed");
+            for (const auto block : source.block_table) {
+                auto extent = times(plus(block, 1), c.num_layers);
+                extent = times(extent, 2); extent = times(extent, c.kv_heads);
+                extent = times(extent, c.block_tokens); extent = times(extent, c.head_dim);
+                (void)times(extent, c.dtype_bytes);
+            }
+            prior = source.block_table;
+            plans.push_back({0, source.request_id, iteration, source.token_begin, source.token_end,
+                             source.token_end, prefill, source.block_table});
+            computed[source.request_id] = source.token_end;
+        }
+        driver.execute(plans);
+        stats.serving_steps = plus(stats.serving_steps, 1);
+        stats.computed_tokens = plus(stats.computed_tokens,
+            std::accumulate(plans.begin(), plans.end(), U64{}, [](U64 n, const auto& plan) {
+                return n + plan.end - plan.begin;
+            }));
+    }
+    if (stats.generated != stats.accepted || stats.accepted != stats.completed || stats.outstanding)
+        throw Error("protocol_error", "External transaction accounting mismatch");
 }
 }

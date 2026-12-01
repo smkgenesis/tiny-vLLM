@@ -55,6 +55,9 @@ if(BUILD_TESTING)
     catch_discover_tests(tiny-vllm-core-tests TEST_PREFIX "core.")
     add_test(NAME trace_cli COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/trace_cli.py"
         "$<TARGET_FILE:tiny-vllm-trace>" "${CMAKE_CURRENT_SOURCE_DIR}/examples/basic.yaml")
+    add_test(NAME external_cli COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/external_cli.py"
+        "$<TARGET_FILE:tiny-vllm-trace>" "${CMAKE_CURRENT_SOURCE_DIR}/examples/basic.yaml"
+        "${CMAKE_CURRENT_SOURCE_DIR}/examples/external_small.yaml")
 endif()
 
 if(TINY_VLLM_ENABLE_RTL)

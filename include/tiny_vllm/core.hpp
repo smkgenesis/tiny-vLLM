@@ -30,7 +30,16 @@ struct Config {
     std::vector<Request> requests;
 };
 
+// A plan supplied by the authoritative external scheduler. block_table uses
+// sparse abstract identities; it is not a host allocation request.
+struct ExternalPlan {
+    U64 iteration{}, prompt_tokens{}, token_begin{}, token_end{};
+    std::string request_id;
+    std::vector<U64> block_table;
+};
+
 Config load_config(const std::string& path);
+std::vector<ExternalPlan> load_external_plans(const std::string& path);
 std::string resolved_yaml(const Config& config);
 void validate(const Config& config);
 
@@ -81,4 +90,5 @@ public:
 // Statistics remain available on failure; only a normal return means all
 // requests completed and their resources were released.
 void run(const Config&, Backend&, Sink&, Stats&);
+void run_external(const Config&, const std::vector<ExternalPlan>&, Backend&, Sink&, Stats&);
 }
