@@ -1,0 +1,37 @@
+{
+  "case": "multi",
+  "requests": [
+    "short",
+    "long"
+  ],
+  "baseline": null,
+  "observed": {
+    "token_ids": {
+      "short": [
+        220,
+        17
+      ],
+      "long": [
+        16,
+        13,
+        576,
+        1156,
+        1555,
+        315
+      ]
+    },
+    "finish_reasons": {
+      "short": "length",
+      "long": "length"
+    }
+  },
+  "output_transparency": "NOT_TESTED",
+  "transparent": false,
+  "observed_run_ns": 412110888,
+  "transport": {
+    "pid": 80900,
+    "bytes_sent": 3376,
+    "bytes_received": 1753,
+    "backend": "trace"
+  }
+}

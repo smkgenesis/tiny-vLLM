@@ -1,0 +1,27 @@
+[
+  {
+    "workload": "rtl-single",
+    "backend": "rtl",
+    "iterations": 6,
+    "requests": 1,
+    "prompt_tokens": 3,
+    "generated_tokens": 6,
+    "finish_reasons": {
+      "one": "length"
+    },
+    "analytical_write_bytes": 98304,
+    "observed_write_bytes": 98304,
+    "analytical_read_bytes": 368640,
+    "observed_read_bytes": 368640,
+    "output_transparency": "NOT_TESTED",
+    "semantic_errors": [],
+    "lifecycle_valid": true,
+    "completion_order_valid": true,
+    "per_iteration_bytes_valid": true,
+    "transaction_accounting_valid": true,
+    "protocol_closed": true,
+    "output_transparency_valid": true,
+    "status": "PASS",
+    "unsupported": []
+  }
+]

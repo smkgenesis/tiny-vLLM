@@ -1,0 +1,2 @@
+edge,req_valid,req_ready,req_id,req_address,req_bytes,req_write,cmp_valid,cmp_ready,cmp_id,cmp_error,queue_count,service_start,service_id,read_busy,write_busy,read_completion_wait,write_completion_wait,read_queue_count,write_queue_count,read_service_start,read_service_id,write_service_start,write_service_id
+1,1,1,1,196608,384,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

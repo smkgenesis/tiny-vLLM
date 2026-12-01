@@ -1,0 +1,31 @@
+{
+  "case": "single",
+  "requests": [
+    "one"
+  ],
+  "baseline": null,
+  "observed": {
+    "token_ids": {
+      "one": [
+        264,
+        6233,
+        1992,
+        13,
+        1084,
+        374
+      ]
+    },
+    "finish_reasons": {
+      "one": "length"
+    }
+  },
+  "output_transparency": "NOT_TESTED",
+  "transparent": false,
+  "observed_run_ns": 5443467085,
+  "transport": {
+    "pid": 78381,
+    "bytes_sent": 2735,
+    "bytes_received": 1742,
+    "backend": "trace"
+  }
+}

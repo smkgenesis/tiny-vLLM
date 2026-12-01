@@ -1,0 +1,2 @@
+event,edge,transaction_id,address,bytes,write,error,latency_cycles
+request,1,1,196608,384,1,0,

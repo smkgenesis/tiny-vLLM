@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import time
 from pathlib import Path
 
 # This must precede vLLM imports: the observer requires InprocClient.
@@ -86,6 +87,8 @@ def main():
         if args.live_executable or not args.rtl_live_executable or not args.rtl_output:
             parser.error("--backend rtl requires --rtl-live-executable and --rtl-output, not --live-executable")
         args.live_executable = args.rtl_live_executable
+        if args.backend_delay_ms:
+            parser.error("--backend-delay-ms is unsupported with --backend rtl")
     if bool(args.live_executable) != bool(args.protocol_log):
         parser.error("--live-executable and --protocol-log must be used together")
     requests = ([("prompt", args.prompt, args.max_tokens)] if args.prompt else
@@ -96,11 +99,14 @@ def main():
     if args.case == "transparency":
         plain = make_engine(args.model, batch_tokens)
         try:
+            native_start_ns = time.monotonic_ns()
             baseline = run(plain, requests)
+            native_end_ns = time.monotonic_ns()
         finally:
             plain.engine_core.shutdown()
     else:
         baseline = None
+        native_start_ns = native_end_ns = None
     engine = make_engine(args.model, batch_tokens)
     transport = None
     try:
@@ -117,7 +123,9 @@ def main():
                 if args.backend == "rtl":
                     transport.settings["rtl_pool_blocks"] = args.rtl_pool_blocks
             SemanticObserver(engine, stream, args.model, args.vllm_revision, transport)
+            observed_start_ns = time.monotonic_ns()
             observed = run(engine, requests)
+            observed_end_ns = time.monotonic_ns()
             if args.case == "boundary":
                 # Submit only after the first request is fully released so the
                 # native allocator, not this program, decides whether to reuse.
@@ -130,15 +138,21 @@ def main():
         raise
     finally:
         engine.engine_core.shutdown()
+    transparency = ("NOT_TESTED" if baseline is None else
+                    "PASS" if baseline == observed else "FAIL")
     result = {"case": args.case, "requests": [row[0] for row in requests],
               "baseline": baseline, "observed": observed,
-              "transparent": baseline is None or baseline == observed}
+              "output_transparency": transparency,
+              "transparent": transparency == "PASS",
+              "observed_run_ns": observed_end_ns - observed_start_ns}
+    if native_start_ns is not None:
+        result["native_run_ns"] = native_end_ns - native_start_ns
     if transport:
         result["transport"] = {"pid": transport.pid, "bytes_sent": transport.bytes_sent,
                                "bytes_received": transport.bytes_received, "backend": args.backend}
     Path(args.summary).write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, sort_keys=True))
-    raise SystemExit(0 if result["transparent"] else 1)
+    raise SystemExit(1 if transparency == "FAIL" else 0)
 
 
 if __name__ == "__main__":

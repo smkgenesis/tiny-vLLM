@@ -1,0 +1,1345 @@
+{
+  "clock": "CLOCK_MONOTONIC host timestamps; not GPU kernel timings",
+  "runs": [
+    {
+      "name": "d0_r1",
+      "delay_ms": 0,
+      "protocol": "results/step08/closed_d0_r1_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 287468083,
+          "backend_wall_ns": 33504,
+          "post_model_wait_ns": 86928,
+          "commit_ns": 315824,
+          "scheduler_to_commit_ns": 288126451,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 81982743,
+          "backend_wall_ns": 70096,
+          "post_model_wait_ns": 95264,
+          "commit_ns": 230001,
+          "scheduler_to_commit_ns": 82525321,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 9164541,
+          "backend_wall_ns": 51904,
+          "post_model_wait_ns": 42960,
+          "commit_ns": 323841,
+          "scheduler_to_commit_ns": 9686190,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 7205722,
+          "backend_wall_ns": 49552,
+          "post_model_wait_ns": 35168,
+          "commit_ns": 155920,
+          "scheduler_to_commit_ns": 7498699,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 7093610,
+          "backend_wall_ns": 109536,
+          "post_model_wait_ns": 32128,
+          "commit_ns": 482273,
+          "scheduler_to_commit_ns": 7708811,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 8989341,
+          "backend_wall_ns": 50736,
+          "post_model_wait_ns": 32304,
+          "commit_ns": 621393,
+          "scheduler_to_commit_ns": 9780302,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    },
+    {
+      "name": "d0_r2",
+      "delay_ms": 0,
+      "protocol": "results/step08/closed_d0_r2_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 297337464,
+          "backend_wall_ns": 30016,
+          "post_model_wait_ns": 140080,
+          "commit_ns": 332544,
+          "scheduler_to_commit_ns": 298137737,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 92867026,
+          "backend_wall_ns": 36368,
+          "post_model_wait_ns": 99104,
+          "commit_ns": 302208,
+          "scheduler_to_commit_ns": 93563059,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 9379920,
+          "backend_wall_ns": 34288,
+          "post_model_wait_ns": 51376,
+          "commit_ns": 290017,
+          "scheduler_to_commit_ns": 9900530,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 8308719,
+          "backend_wall_ns": 32224,
+          "post_model_wait_ns": 62496,
+          "commit_ns": 367024,
+          "scheduler_to_commit_ns": 8901743,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 7779597,
+          "backend_wall_ns": 33072,
+          "post_model_wait_ns": 65809,
+          "commit_ns": 564465,
+          "scheduler_to_commit_ns": 8587807,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 7339117,
+          "backend_wall_ns": 33008,
+          "post_model_wait_ns": 53360,
+          "commit_ns": 359345,
+          "scheduler_to_commit_ns": 7982718,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    },
+    {
+      "name": "d0_r3",
+      "delay_ms": 0,
+      "protocol": "results/step08/closed_d0_r3_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 287558813,
+          "backend_wall_ns": 33936,
+          "post_model_wait_ns": 88832,
+          "commit_ns": 181040,
+          "scheduler_to_commit_ns": 288096957,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 85212589,
+          "backend_wall_ns": 50848,
+          "post_model_wait_ns": 87968,
+          "commit_ns": 106544,
+          "scheduler_to_commit_ns": 85645326,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 8454350,
+          "backend_wall_ns": 49744,
+          "post_model_wait_ns": 38097,
+          "commit_ns": 169088,
+          "scheduler_to_commit_ns": 8808975,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 7267020,
+          "backend_wall_ns": 58240,
+          "post_model_wait_ns": 29520,
+          "commit_ns": 229441,
+          "scheduler_to_commit_ns": 7628877,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 7341276,
+          "backend_wall_ns": 51472,
+          "post_model_wait_ns": 29680,
+          "commit_ns": 176368,
+          "scheduler_to_commit_ns": 7645964,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 9750416,
+          "backend_wall_ns": 49472,
+          "post_model_wait_ns": 30416,
+          "commit_ns": 217920,
+          "scheduler_to_commit_ns": 10173041,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    },
+    {
+      "name": "d0_r4",
+      "delay_ms": 0,
+      "protocol": "results/step08/closed_d0_r4_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 289244266,
+          "backend_wall_ns": 39153,
+          "post_model_wait_ns": 92128,
+          "commit_ns": 582722,
+          "scheduler_to_commit_ns": 290205228,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 86147607,
+          "backend_wall_ns": 69344,
+          "post_model_wait_ns": 92000,
+          "commit_ns": 129184,
+          "scheduler_to_commit_ns": 86593895,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 7823086,
+          "backend_wall_ns": 54672,
+          "post_model_wait_ns": 66112,
+          "commit_ns": 56992,
+          "scheduler_to_commit_ns": 8124430,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 7714045,
+          "backend_wall_ns": 49008,
+          "post_model_wait_ns": 51024,
+          "commit_ns": 183393,
+          "scheduler_to_commit_ns": 8080462,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 15966252,
+          "backend_wall_ns": 51664,
+          "post_model_wait_ns": 53168,
+          "commit_ns": 145216,
+          "scheduler_to_commit_ns": 16298700,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 6917613,
+          "backend_wall_ns": 48528,
+          "post_model_wait_ns": 39984,
+          "commit_ns": 105600,
+          "scheduler_to_commit_ns": 7235101,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    },
+    {
+      "name": "d0_r5",
+      "delay_ms": 0,
+      "protocol": "results/step08/closed_d0_r5_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 283825610,
+          "backend_wall_ns": 35920,
+          "post_model_wait_ns": 84048,
+          "commit_ns": 739969,
+          "scheduler_to_commit_ns": 284908588,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 80490932,
+          "backend_wall_ns": 64912,
+          "post_model_wait_ns": 80080,
+          "commit_ns": 326320,
+          "scheduler_to_commit_ns": 81104021,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 6839580,
+          "backend_wall_ns": 69649,
+          "post_model_wait_ns": 33552,
+          "commit_ns": 755858,
+          "scheduler_to_commit_ns": 7775967,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 8113839,
+          "backend_wall_ns": 50833,
+          "post_model_wait_ns": 32240,
+          "commit_ns": 963266,
+          "scheduler_to_commit_ns": 9205921,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 6625692,
+          "backend_wall_ns": 49888,
+          "post_model_wait_ns": 31520,
+          "commit_ns": 743489,
+          "scheduler_to_commit_ns": 7498909,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 6529036,
+          "backend_wall_ns": 55233,
+          "post_model_wait_ns": 26352,
+          "commit_ns": 753297,
+          "scheduler_to_commit_ns": 7446222,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    },
+    {
+      "name": "d1_r1",
+      "delay_ms": 1,
+      "protocol": "results/step08/closed_d1_r1_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 283062145,
+          "backend_wall_ns": 101442979,
+          "post_model_wait_ns": 86080,
+          "commit_ns": 764689,
+          "scheduler_to_commit_ns": 284185540,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 81314797,
+          "backend_wall_ns": 202708758,
+          "post_model_wait_ns": 122303852,
+          "commit_ns": 214464,
+          "scheduler_to_commit_ns": 204104185,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 7617407,
+          "backend_wall_ns": 202745639,
+          "post_model_wait_ns": 195363464,
+          "commit_ns": 62944,
+          "scheduler_to_commit_ns": 203336471,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 7467406,
+          "backend_wall_ns": 202925463,
+          "post_model_wait_ns": 195702137,
+          "commit_ns": 209473,
+          "scheduler_to_commit_ns": 203604392,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 7871679,
+          "backend_wall_ns": 202585751,
+          "post_model_wait_ns": 194939689,
+          "commit_ns": 42240,
+          "scheduler_to_commit_ns": 203123608,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 7103422,
+          "backend_wall_ns": 202543064,
+          "post_model_wait_ns": 195625242,
+          "commit_ns": 193104,
+          "scheduler_to_commit_ns": 203165289,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    },
+    {
+      "name": "d1_r2",
+      "delay_ms": 1,
+      "protocol": "results/step08/closed_d1_r2_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 291401964,
+          "backend_wall_ns": 101172093,
+          "post_model_wait_ns": 94000,
+          "commit_ns": 173120,
+          "scheduler_to_commit_ns": 291924717,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 84874908,
+          "backend_wall_ns": 202274792,
+          "post_model_wait_ns": 117706045,
+          "commit_ns": 31841,
+          "scheduler_to_commit_ns": 202868778,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 10915734,
+          "backend_wall_ns": 202273369,
+          "post_model_wait_ns": 191645203,
+          "commit_ns": 35984,
+          "scheduler_to_commit_ns": 202808793,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 8953474,
+          "backend_wall_ns": 202370105,
+          "post_model_wait_ns": 193604984,
+          "commit_ns": 32928,
+          "scheduler_to_commit_ns": 202815563,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 7671872,
+          "backend_wall_ns": 202254906,
+          "post_model_wait_ns": 194784298,
+          "commit_ns": 34880,
+          "scheduler_to_commit_ns": 202729114,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 7480063,
+          "backend_wall_ns": 202551226,
+          "post_model_wait_ns": 195334779,
+          "commit_ns": 169680,
+          "scheduler_to_commit_ns": 203281003,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    },
+    {
+      "name": "d1_r3",
+      "delay_ms": 1,
+      "protocol": "results/step08/closed_d1_r3_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 296202080,
+          "backend_wall_ns": 101291157,
+          "post_model_wait_ns": 90592,
+          "commit_ns": 203569,
+          "scheduler_to_commit_ns": 296771761,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 81688713,
+          "backend_wall_ns": 202627836,
+          "post_model_wait_ns": 121216323,
+          "commit_ns": 233857,
+          "scheduler_to_commit_ns": 203413133,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 7613089,
+          "backend_wall_ns": 202489500,
+          "post_model_wait_ns": 195065227,
+          "commit_ns": 33088,
+          "scheduler_to_commit_ns": 203002045,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 7211088,
+          "backend_wall_ns": 202227147,
+          "post_model_wait_ns": 195428492,
+          "commit_ns": 32064,
+          "scheduler_to_commit_ns": 202884476,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 7485505,
+          "backend_wall_ns": 202153627,
+          "post_model_wait_ns": 194859578,
+          "commit_ns": 32912,
+          "scheduler_to_commit_ns": 202611628,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 8882388,
+          "backend_wall_ns": 202663597,
+          "post_model_wait_ns": 194003401,
+          "commit_ns": 214880,
+          "scheduler_to_commit_ns": 203402222,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    },
+    {
+      "name": "d1_r4",
+      "delay_ms": 1,
+      "protocol": "results/step08/closed_d1_r4_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 293559140,
+          "backend_wall_ns": 101469871,
+          "post_model_wait_ns": 84384,
+          "commit_ns": 101744,
+          "scheduler_to_commit_ns": 294010020,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 83098662,
+          "backend_wall_ns": 203065773,
+          "post_model_wait_ns": 120210392,
+          "commit_ns": 203041,
+          "scheduler_to_commit_ns": 203767055,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 9363125,
+          "backend_wall_ns": 207682280,
+          "post_model_wait_ns": 198427108,
+          "commit_ns": 32624,
+          "scheduler_to_commit_ns": 210982079,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 9557205,
+          "backend_wall_ns": 202746190,
+          "post_model_wait_ns": 196241023,
+          "commit_ns": 70464,
+          "scheduler_to_commit_ns": 206088278,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 7386464,
+          "backend_wall_ns": 203010671,
+          "post_model_wait_ns": 195855711,
+          "commit_ns": 59872,
+          "scheduler_to_commit_ns": 203545327,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 8981380,
+          "backend_wall_ns": 202883838,
+          "post_model_wait_ns": 194022410,
+          "commit_ns": 92496,
+          "scheduler_to_commit_ns": 203380511,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    },
+    {
+      "name": "d1_r5",
+      "delay_ms": 1,
+      "protocol": "results/step08/closed_d1_r5_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 297166421,
+          "backend_wall_ns": 101145319,
+          "post_model_wait_ns": 92368,
+          "commit_ns": 175745,
+          "scheduler_to_commit_ns": 297735286,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 84628673,
+          "backend_wall_ns": 202426109,
+          "post_model_wait_ns": 118134285,
+          "commit_ns": 213537,
+          "scheduler_to_commit_ns": 203258111,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 9135892,
+          "backend_wall_ns": 202218861,
+          "post_model_wait_ns": 193357050,
+          "commit_ns": 30640,
+          "scheduler_to_commit_ns": 202779327,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 7566481,
+          "backend_wall_ns": 202163261,
+          "post_model_wait_ns": 195326270,
+          "commit_ns": 56336,
+          "scheduler_to_commit_ns": 203103168,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 7173248,
+          "backend_wall_ns": 202584942,
+          "post_model_wait_ns": 195628095,
+          "commit_ns": 308161,
+          "scheduler_to_commit_ns": 203314480,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 7827426,
+          "backend_wall_ns": 202392063,
+          "post_model_wait_ns": 194930765,
+          "commit_ns": 216144,
+          "scheduler_to_commit_ns": 203277792,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    },
+    {
+      "name": "d5_r1",
+      "delay_ms": 5,
+      "protocol": "results/step08/closed_d5_r1_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 286154259,
+          "backend_wall_ns": 494030061,
+          "post_model_wait_ns": 208237371,
+          "commit_ns": 305585,
+          "scheduler_to_commit_ns": 495039712,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 85806218,
+          "backend_wall_ns": 989785922,
+          "post_model_wait_ns": 904313593,
+          "commit_ns": 54016,
+          "scheduler_to_commit_ns": 990463476,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 7878146,
+          "backend_wall_ns": 990095512,
+          "post_model_wait_ns": 982424998,
+          "commit_ns": 181632,
+          "scheduler_to_commit_ns": 990795738,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 21199074,
+          "backend_wall_ns": 985593346,
+          "post_model_wait_ns": 964562624,
+          "commit_ns": 294225,
+          "scheduler_to_commit_ns": 986380373,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 20545185,
+          "backend_wall_ns": 988772319,
+          "post_model_wait_ns": 968560671,
+          "commit_ns": 286336,
+          "scheduler_to_commit_ns": 989756273,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 21242819,
+          "backend_wall_ns": 983246296,
+          "post_model_wait_ns": 962329317,
+          "commit_ns": 113280,
+          "scheduler_to_commit_ns": 984148297,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    },
+    {
+      "name": "d5_r2",
+      "delay_ms": 5,
+      "protocol": "results/step08/closed_d5_r2_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 289536200,
+          "backend_wall_ns": 504800954,
+          "post_model_wait_ns": 215536451,
+          "commit_ns": 52880,
+          "scheduler_to_commit_ns": 505473900,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 81947434,
+          "backend_wall_ns": 1016841819,
+          "post_model_wait_ns": 935154514,
+          "commit_ns": 1106195,
+          "scheduler_to_commit_ns": 1018483744,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 7294754,
+          "backend_wall_ns": 1012510677,
+          "post_model_wait_ns": 1005715444,
+          "commit_ns": 353313,
+          "scheduler_to_commit_ns": 1013638216,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 7277698,
+          "backend_wall_ns": 1015781282,
+          "post_model_wait_ns": 1008819681,
+          "commit_ns": 287809,
+          "scheduler_to_commit_ns": 1016661605,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 7977092,
+          "backend_wall_ns": 1012375855,
+          "post_model_wait_ns": 1004718701,
+          "commit_ns": 300513,
+          "scheduler_to_commit_ns": 1013254034,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 9159734,
+          "backend_wall_ns": 1012077251,
+          "post_model_wait_ns": 1003284350,
+          "commit_ns": 343409,
+          "scheduler_to_commit_ns": 1013177703,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    },
+    {
+      "name": "d5_r3",
+      "delay_ms": 5,
+      "protocol": "results/step08/closed_d5_r3_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 287555440,
+          "backend_wall_ns": 504488332,
+          "post_model_wait_ns": 217295532,
+          "commit_ns": 251456,
+          "scheduler_to_commit_ns": 505449933,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 86678926,
+          "backend_wall_ns": 1005315984,
+          "post_model_wait_ns": 918821106,
+          "commit_ns": 172304,
+          "scheduler_to_commit_ns": 1005986993,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 8673558,
+          "backend_wall_ns": 1027069822,
+          "post_model_wait_ns": 1018738456,
+          "commit_ns": 74800,
+          "scheduler_to_commit_ns": 1027739422,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 9917433,
+          "backend_wall_ns": 1028416565,
+          "post_model_wait_ns": 1018796957,
+          "commit_ns": 437025,
+          "scheduler_to_commit_ns": 1029465352,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 7784676,
+          "backend_wall_ns": 1009899018,
+          "post_model_wait_ns": 1002468552,
+          "commit_ns": 545169,
+          "scheduler_to_commit_ns": 1011067197,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 8848759,
+          "backend_wall_ns": 994551960,
+          "post_model_wait_ns": 985969938,
+          "commit_ns": 413697,
+          "scheduler_to_commit_ns": 995588091,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    },
+    {
+      "name": "d5_r4",
+      "delay_ms": 5,
+      "protocol": "results/step08/closed_d5_r4_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 289184810,
+          "backend_wall_ns": 493417820,
+          "post_model_wait_ns": 204602498,
+          "commit_ns": 315153,
+          "scheduler_to_commit_ns": 494425663,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 85123083,
+          "backend_wall_ns": 999549949,
+          "post_model_wait_ns": 915640967,
+          "commit_ns": 381233,
+          "scheduler_to_commit_ns": 1001441331,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 7174516,
+          "backend_wall_ns": 1004498705,
+          "post_model_wait_ns": 997631085,
+          "commit_ns": 314561,
+          "scheduler_to_commit_ns": 1005376579,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 7113412,
+          "backend_wall_ns": 998337572,
+          "post_model_wait_ns": 991508192,
+          "commit_ns": 275152,
+          "scheduler_to_commit_ns": 999121525,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 7153908,
+          "backend_wall_ns": 1000500078,
+          "post_model_wait_ns": 993818075,
+          "commit_ns": 323921,
+          "scheduler_to_commit_ns": 1001574913,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 7152148,
+          "backend_wall_ns": 1000244129,
+          "post_model_wait_ns": 993341503,
+          "commit_ns": 117392,
+          "scheduler_to_commit_ns": 1000988964,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    },
+    {
+      "name": "d5_r5",
+      "delay_ms": 5,
+      "protocol": "results/step08/closed_d5_r5_protocol.ndjson",
+      "iterations": [
+        {
+          "iteration": 0,
+          "model_host_ns": 286869479,
+          "backend_wall_ns": 500983390,
+          "post_model_wait_ns": 214866969,
+          "commit_ns": 320896,
+          "scheduler_to_commit_ns": 502507346,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 96,
+          "write_bytes": 36864,
+          "read_bytes": 0
+        },
+        {
+          "iteration": 1,
+          "model_host_ns": 86101975,
+          "backend_wall_ns": 1013198255,
+          "post_model_wait_ns": 927520778,
+          "commit_ns": 349569,
+          "scheduler_to_commit_ns": 1014301634,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 49152
+        },
+        {
+          "iteration": 2,
+          "model_host_ns": 8558969,
+          "backend_wall_ns": 1015954973,
+          "post_model_wait_ns": 1007638884,
+          "commit_ns": 330673,
+          "scheduler_to_commit_ns": 1016798143,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 61440
+        },
+        {
+          "iteration": 3,
+          "model_host_ns": 7603638,
+          "backend_wall_ns": 1007778345,
+          "post_model_wait_ns": 1000535396,
+          "commit_ns": 200417,
+          "scheduler_to_commit_ns": 1008608636,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 73728
+        },
+        {
+          "iteration": 4,
+          "model_host_ns": 8859098,
+          "backend_wall_ns": 1012540091,
+          "post_model_wait_ns": 1003937506,
+          "commit_ns": 206769,
+          "scheduler_to_commit_ns": 1013305357,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 86016
+        },
+        {
+          "iteration": 5,
+          "model_host_ns": 8525321,
+          "backend_wall_ns": 1003339349,
+          "post_model_wait_ns": 994969757,
+          "commit_ns": 120288,
+          "scheduler_to_commit_ns": 1003954135,
+          "backend_first": false,
+          "model_first": true,
+          "transactions": 192,
+          "write_bytes": 12288,
+          "read_bytes": 98304
+        }
+      ]
+    }
+  ],
+  "steady_decode_aggregates": {
+    "0": {
+      "backend_wall_ns": {
+        "median_ns": 50833,
+        "min_ns": 32224,
+        "max_ns": 109536,
+        "stdev_ns": 16028.1
+      },
+      "post_model_wait_ns": {
+        "median_ns": 42960,
+        "min_ns": 26352,
+        "max_ns": 99104,
+        "stdev_ns": 23307.3
+      },
+      "scheduler_to_commit_ns": {
+        "median_ns": 8808975,
+        "min_ns": 7235101,
+        "max_ns": 93563059,
+        "stdev_ns": 31582797.2
+      },
+      "samples": 25
+    },
+    "1": {
+      "backend_wall_ns": {
+        "median_ns": 202551226,
+        "min_ns": 202153627,
+        "max_ns": 207682280,
+        "stdev_ns": 1062658.7
+      },
+      "post_model_wait_ns": {
+        "median_ns": 194930765,
+        "min_ns": 117706045,
+        "max_ns": 198427108,
+        "stdev_ns": 30690097.1
+      },
+      "scheduler_to_commit_ns": {
+        "median_ns": 203277792,
+        "min_ns": 202611628,
+        "max_ns": 210982079,
+        "stdev_ns": 1674163.9
+      },
+      "samples": 25
+    },
+    "5": {
+      "backend_wall_ns": {
+        "median_ns": 1005315984,
+        "min_ns": 983246296,
+        "max_ns": 1028416565,
+        "stdev_ns": 12117764.3
+      },
+      "post_model_wait_ns": {
+        "median_ns": 993818075,
+        "min_ns": 904313593,
+        "max_ns": 1018796957,
+        "stdev_ns": 34185246.9
+      },
+      "scheduler_to_commit_ns": {
+        "median_ns": 1005986993,
+        "min_ns": 984148297,
+        "max_ns": 1029465352,
+        "stdev_ns": 12163852.2
+      },
+      "samples": 25
+    }
+  }
+}

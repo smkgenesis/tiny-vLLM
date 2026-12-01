@@ -1,0 +1,9 @@
+{
+  "mode": "non_gating_recorded_replay",
+  "model_completed_before_backend": true,
+  "iterations": 6,
+  "backend_delay_ms": 5,
+  "backend_replay_ns": 5652511202,
+  "bytes_sent": 2735,
+  "bytes_received": 1742
+}

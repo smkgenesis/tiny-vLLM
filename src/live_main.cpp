@@ -173,6 +173,9 @@ int main() {
                 if (session) protocol_error("Duplicate SESSION");
                 config = std::make_unique<Config>(session_config(message));
 #ifdef TINY_VLLM_LIVE_RTL
+                if (optional_number(message, "backend_delay_ms") != 0) {
+                    protocol_error("RTL live backend does not support backend_delay_ms");
+                }
                 const auto output = optional_text(message, "rtl_output");
                 if (output.empty()) protocol_error("RTL live SESSION requires rtl_output");
                 std::filesystem::create_directories(output);

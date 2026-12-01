@@ -1,0 +1,40 @@
+{
+  "case": "transparency",
+  "requests": [
+    "one"
+  ],
+  "baseline": {
+    "token_ids": {
+      "one": [
+        264,
+        6233,
+        1992,
+        13,
+        1084,
+        374
+      ]
+    },
+    "finish_reasons": {
+      "one": "length"
+    }
+  },
+  "observed": {
+    "token_ids": {
+      "one": [
+        264,
+        6233,
+        1992,
+        13,
+        1084,
+        374
+      ]
+    },
+    "finish_reasons": {
+      "one": "length"
+    }
+  },
+  "output_transparency": "PASS",
+  "transparent": true,
+  "observed_run_ns": 43662118,
+  "native_run_ns": 405169781
+}
